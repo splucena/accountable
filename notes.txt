@@ -592,3 +592,167 @@ Your hat: Engineer
 3. Ask for the build
 - Implement docs/plan.md, following its order of work. Write the tests
  in its Proof section and run them as you go. Leave the commits to me.
+
+
+Commit: git add .
+    git commit -m "Build: the MVP"
+
+
+Stage 4: Test
+Your hat: Engineer
+
+- Give Claude a way to check its own work
+
+Change the code -> Run the check -> Fix what failed ->
+Claude repeats this until the checks pass
+
+Test
+- Frontend and backend unit tests and Playwright tests, run by one command
+
+THe app in a browser
+- Check it against the mockup with Playwright
+
+Evidence
+- THe command Claude ran and its output
+
+Judgment: You run the checks yourself and read the output
+
+
+Test: close the loop
+Your hat: Engineer
+
+- Claude checks its own work, then you check it
+
+1. One command runs all tests
+- Make sure npm test runs all the unit and end-to-end tests and fails if any fail
+Add it to the AGENTS.md, run it, fix failures until passes, and show me the output
+
+2. Check the look
+- Start the app, use Playwright to compare it with the mockup, and fix what
+differs, Show me the screenshots.
+
+3. Check it yourself.
+- Run the command, open the app and check the success criteria in intend.md
+
+Commit: git add .
+    git commit -m "Test: check command"
+
+
+Stage 5: Deploy
+Your hat: Reviewer
+
+Claude reviews first, then a person approves
+
+1. Claude reviews first
+- Against REVIEW.md: bugs, security, and whether the change matches
+the spec.md and plan.md
+
+2. You review the change
+- Check the intended behavior and assess the risk
+
+3. A person merges
+- The agent that wrote the code has no way to approve it. -- Anthropic
+
+Example REVIEW.md
+## Passes
+- Bugs
+- Security
+- Matches spec.md and plan.md
+## Important
+Breaks behavior, leaks data or breaks a policy
+## Nits
+Style and naming, at most five per review
+
+Accountability: A person approves the merge into main
+
+
+Deploy: review the branch
+Your hat: Reviewer
+
+- A fresh session reviews the changes agains the REVIEW.md
+
+1. Write the review policy
+- Create docs/REVIEW.md by hand, using the policy in course/instructions
+/week1day3.md, and change anything you'd judge differently
+
+2. Clear the session, then ask for a review
+- Review this branch against the main with docs/REVIEW.md. Report only, skip style
+
+3. Fix what matters, use your judgment to spot check, then git add
+- Fix the important findings, then run git add .
+
+Commit: git add .
+    git commit -m "Deploy: review fixes"
+
+
+Deploy: you merge it
+Your hat: Release manager
+
+- You accept the MVP by merging into main
+
+1. Run the checks on the branch
+- The check in AGENTS.md passes after the fixes
+
+2. Switch to main
+- git checkout main
+
+3. Merge and delete the branch
+- git merge mvp
+- git branch -d mvp
+
+Newest commit at the top
+
+Deploy: review fixes
+Test: check command
+Build: the MVP
+Build: plan.md
+Design: chosen mockup
+Design: spec.md
+Plan: intent.md agreed
+Day 2 setup
+
+git log --oneline
+shows each one with its hash
+
+The agent may act up to the production gate and cannot pass it. --Antrohpic's playbook
+
+
+Stage: Maintain
+Your hat: Product owner
+
+- Production incidents and ideas feedback into Stage 1
+
+A trigger
+An alert, a ticket, a message or a schedule
+
+Claude diagnosis
+Read-only first. Fixes go through review
+
+A new intent.md
+The findings starts the loop again at Plan
+
+Control bands
+- A script tracks one metric, such as the error rate after a deploy,
+is one standard deviation from its usual level.
+
+1 Log it
+2 Claude diagnoses, read-only
+3 Claude opens a PR or runs a preapproved runbook
+
+Judgment: The owner decides: fix now, schedule or dismiss
+
+
+Maintain: use the app
+Your hat: Product owner
+
+For now, gather feedback by using the MVP yourself
+
+1. Run Accountable
+- Start it the way docs/STATUS.md says
+
+2. Use it like a salesperson would
+- Add a deal, move it along the pipeline, log a follow-up. What's missing or wrong?
+
+3. Write it down
+- Here's what I noticed using the app [your notes]. Add these to docs/STATUS.md
+under ideas for later, one line each
