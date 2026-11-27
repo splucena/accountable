@@ -6,6 +6,27 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - `docs/intent.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
+- `docs/spec.md` and `docs/plan.md`: the MVP's requirements (R1 to R49) and how it was built
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Install, run and test
+
+Needs Node 24 or later, uv, and Google Chrome (for the end-to-end tests).
+
+- `npm install` and `uv sync`: install everything (again after pulling or switching branches)
+- `npm run dev`: starts the API on http://127.0.0.1:8000 and the app on http://localhost:5173
+- `npm run seed`: empties `data/accountable.db` and loads the sample data again
+- `npm test`: Vitest, then pytest, then Playwright; fails if any test fails
+- `npm run test:web`, `npm run test:api`, `npm run test:e2e`: one runner at a time
+
+The end-to-end tests start their own servers on ports 8100 and 5180 with their own database (`e2e/.tmp/e2e.db`), so they can run while `npm run dev` is running and never touch your data.
+
+## Where the code is
+
+- `backend/`: FastAPI. `db/` holds every query (SQLAlchemy Core, no raw SQL), `services/` the business rules (stage changes, board positions, deletes, follow-ups), `api/` the routes and request checks, `seed.py` the sample data, `clock.py` the one place that knows "today".
+- `frontend/src/`: React. `pages/` one per screen, `features/pipeline` and `features/dashboard` their parts, `forms/` the record forms, `components/` shared pieces, `lib/` types, API client, formatting, stages, form checks and the board's pure functions.
+- `e2e/`: Playwright specs; `fixtures.ts` resets the data before each test and fails any test that logs a console error or warning.
+
+Settings: `ACCOUNTABLE_DB` (database file), `ACCOUNTABLE_TEST=1` (adds `POST /api/test/reset`), `ACCOUNTABLE_TODAY=YYYY-MM-DD` (fixes "today").

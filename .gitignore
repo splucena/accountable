@@ -77,3 +77,11 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable's data and test output
+data/
+e2e/.tmp/
+frontend/dist/
+
+# Notes
+notes.txt

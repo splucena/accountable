@@ -1,0 +1,49 @@
+/* Accountable's brand: colors, fonts, radii and spacing (brand skill and spec, Decisions 4 and 5). */
+:root {
+  /* Brand colors */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --slate: #9fb0b5;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* Deep shades for white text, and for brand-colored text on white */
+  --cerulean-deep: #0b6a8a;
+  --raspberry-deep: #c42350;
+  --sea-green-text: #037a5c;
+  --marigold-text: #8a5a00;
+  --coral-text: #b4532f;
+
+  /* Surfaces and ink */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --well: #f6f8f9;
+  --line: #eef2f3;
+  --field-line: #d3dde0;
+  --ink: var(--midnight);
+  --muted: #5e747c;
+  --on-dark-muted: #9fb6bd;
+
+  /* Pale tints for highlighted cards */
+  --raspberry-pale: #fdebf0;
+  --marigold-pale: #fff5de;
+  --sea-green-pale: #e2faf2;
+
+  /* Fonts (bundled with @fontsource, Decision 6) */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shape and space */
+  --radius-hero: 22px;
+  --radius-panel: 18px;
+  --radius-card: 14px;
+  --radius-control: 12px;
+  --radius-small: 8px;
+  --shadow-soft: 0 1px 2px rgba(7, 59, 76, 0.04);
+  --shadow-lift: 0 14px 32px rgba(7, 59, 76, 0.18);
+  --gap: 20px;
+}

@@ -21,10 +21,20 @@ The color scheme for this product:
 - **Tertiary**: Coral `#F78C6B`, Midnight text
 - **Information**: Cerulean `#118AB2`, white text
 - **Highlight or alert**: Raspberry `#EF476F`, white text
+- **Closed or inactive**: Slate `#9FB0B5`, Midnight text
 - **Ink on light backgrounds**: Midnight `#073B4C`
 - **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
 
-Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth and Raspberry fifth.
+Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth, Raspberry fifth and Slate sixth.
+
+### Deep shades for white text
+
+White text on Cerulean or Raspberry is only readable at large sizes (24px, or 19px bold). For buttons, chips, badges and anything else with smaller white text, fill with the deep shade instead:
+
+- **Cerulean Deep** `#0B6A8A`, white text
+- **Raspberry Deep** `#C42350`, white text
+
+Keep the bright Cerulean and Raspberry for chart series, dots, icons, highlights and large figures. The deep shades are also the color for Cerulean and Raspberry text on white.
 
 ## Surfaces
 

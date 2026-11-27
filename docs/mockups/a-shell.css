@@ -1,0 +1,28 @@
+/* Mockup A, "Ledger": Midnight sidebar, white panels on the light page. */
+:root { --ink: #073B4C; --muted: #5E747C; --page: #F0F4F5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: var(--page); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.side { background: #073B4C; color: #CDD8DB; padding: 24px 16px; min-height: 100vh; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 28px; font-weight: 700; font-size: 19px; color: #fff; letter-spacing: -0.01em; }
+.mark { width: 30px; height: 30px; border-radius: 9px; background: #06D6A0; display: grid; place-items: center; color: #073B4C; font-weight: 700; font-size: 16px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #CDD8DB; text-decoration: none; font-weight: 500; margin-bottom: 4px; }
+.nav a.on { background: #06D6A0; color: #073B4C; font-weight: 600; }
+.side .foot { margin-top: auto; padding: 12px; border-radius: 12px; background: rgba(205,216,219,.08); font-size: 13px; }
+.side .foot b { display: block; color: #fff; font-weight: 600; }
+main { padding: 28px 36px 40px; min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+.greet { font-family: "Instrument Serif", serif; font-style: italic; font-size: 20px; margin: 0 0 2px; color: #3A6170; }
+h1 { font-size: 28px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 16px; }
+.date { font-size: 14px; color: var(--muted); }
+.btn { font: inherit; font-weight: 600; font-size: 14px; border: 0; border-radius: 10px; padding: 10px 16px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.btn.primary { background: #06D6A0; color: #073B4C; }
+.btn.ghost { background: #fff; color: var(--ink); }
+.panel { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(7,59,76,.04); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: 1px; }
+.link { color: #0B6A8A; font-weight: 600; font-size: 14px; text-decoration: none; }
+.mono { font-family: "JetBrains Mono", monospace; }
