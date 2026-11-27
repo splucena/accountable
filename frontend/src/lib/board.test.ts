@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { moveCard, openShares, placementAt } from "./board";
+import { moveCard, openShares, placementAt, undoMove } from "./board";
+import { rebaseLists } from "../features/pipeline/Board";
 import type { Deal, Pipeline, PipelineColumn, Stage } from "./types";
 
 function card(id: number, stage: Stage, value: number, probability: number, extra: Partial<Deal> = {}): Deal {
@@ -131,4 +132,31 @@ test("each open stage's share of the open value", () => {
     { stage: "proposal", share: 0 },
     { stage: "negotiation", share: 53 },
   ]);
+});
+
+describe("undoing a failed move", () => {
+  test("only that card goes back, as it was, and later moves stay", () => {
+    const start = board();
+    const qualified = col(start, "qualified").cards[0]; // hand-set at 40%
+    let now = moveCard(start, 3, "proposal", 0); // the move that will fail
+    now = moveCard(now, 1, "negotiation", 0); // a later move that succeeds
+    const undone = undoMove(now, qualified, "qualified", 0);
+    expect(ids(undone, "qualified")).toEqual([3]);
+    expect(ids(undone, "proposal")).toEqual([]);
+    expect(ids(undone, "negotiation")).toEqual([1, 4]);
+    expect(col(undone, "qualified").cards[0].probability).toBe(40);
+    expect(totals(col(undone, "qualified"))).toEqual(totals(col(start, "qualified")));
+    expect(undone.open.value).toBe(start.open.value);
+  });
+});
+
+describe("a refresh during a drag", () => {
+  test("the order follows the new data and the dragged card keeps its place", () => {
+    const dragging = { new: [2], qualified: [3, 1], proposal: [], negotiation: [4], won: [5], lost: [6] };
+    // Meanwhile deal 4 moved to Proposal and a new deal 7 arrived in Qualified.
+    const fresh = { new: [1, 2], qualified: [7, 3], proposal: [4], negotiation: [], won: [5], lost: [6] };
+    expect(rebaseLists(fresh, dragging, 1)).toEqual({
+      new: [2], qualified: [7, 3, 1], proposal: [4], negotiation: [], won: [5], lost: [6],
+    });
+  });
 });

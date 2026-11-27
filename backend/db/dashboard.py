@@ -44,7 +44,8 @@ def funnel(conn: Connection, today: date) -> tuple[list[dict], list[dict]]:
         deals.c.stage, deals.c.furthest_stage, deals.c.lost_from_stage, deals.c.value_cents
     ).where(deals.c.created_at >= since)
     reached = {stage: 0 for stage in FUNNEL_STAGES}
-    lost = {stage: {"value_cents": 0, "count": 0} for stage in OPEN_STAGES}
+    # A deal can also be lost after it was won (moved from Won to Lost); it gets its own row.
+    lost = {stage: {"value_cents": 0, "count": 0} for stage in (*OPEN_STAGES, "won")}
     for stage, furthest, lost_from, value_cents in conn.execute(query):
         rank = funnel_rank(furthest)
         for funnel_stage in FUNNEL_STAGES:
@@ -54,10 +55,10 @@ def funnel(conn: Connection, today: date) -> tuple[list[dict], list[dict]]:
             key = lost_from if lost_from in lost else "new"
             lost[key]["value_cents"] += value_cents
             lost[key]["count"] += 1
-    return (
-        [{"stage": s, "value_cents": reached[s]} for s in FUNNEL_STAGES],
-        [{"stage": s, **lost[s]} for s in OPEN_STAGES],
-    )
+    rows = [{"stage": s, **lost[s]} for s in OPEN_STAGES]
+    if lost["won"]["count"]:
+        rows.append({"stage": "won", **lost["won"]})
+    return [{"stage": s, "value_cents": reached[s]} for s in FUNNEL_STAGES], rows
 
 
 def figures(conn: Connection, today: date) -> dict:

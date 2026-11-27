@@ -88,6 +88,12 @@ def test_funnel_and_lost_by_stage(client, known):
     }
 
 
+def test_deal_lost_after_it_was_won_gets_its_own_lost_row(client, make, known):
+    make.run(deal_service.move_deal, known["won_now_1"], "lost", None, None)
+    lost = {item["stage"]: item["value"] for item in client.get("/api/dashboard").json()["lost"]}
+    assert lost == {"new": 0, "qualified": 0, "proposal": 8000, "negotiation": 0, "won": 30000}
+
+
 def test_recent_activity_is_the_ten_latest(client, make, known):
     contact = make.contact("Recent Person")
     for day in range(1, 13):

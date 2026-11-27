@@ -8,7 +8,7 @@ import { SummaryBar } from "../features/pipeline/SummaryBar";
 import { DealForm } from "../forms/DealForm";
 import { useMoveDeal } from "../hooks/records";
 import { api, errorMessage } from "../lib/api";
-import { findCard, moveCard, placementAt } from "../lib/board";
+import { findCard, moveCard, placementAt, undoMove } from "../lib/board";
 import type { Pipeline, Stage } from "../lib/types";
 
 export function PipelinePage() {
@@ -40,7 +40,10 @@ export function PipelinePage() {
       { id: dealId, ...placement },
       {
         onError: (error) => {
-          client.setQueryData(key, before);
+          // Only this card goes back; anything dropped since stays where it was put.
+          const now = client.getQueryData<Pipeline>(key);
+          if (now) client.setQueryData(key, undoMove(now, found.card, found.stage, found.index));
+          void client.invalidateQueries({ queryKey: ["pipeline"] });
           toast.fail(`${found.card.name} couldn't be moved, so it's back where it was. ${errorMessage(error)}`);
         },
       },

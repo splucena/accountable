@@ -1,5 +1,5 @@
 // The board: six columns, cards that drag between and within them with the mouse or keyboard (R33).
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   closestCorners,
   DndContext,
@@ -54,6 +54,24 @@ function listsOf(board: Pipeline): Lists {
   return Object.fromEntries(board.columns.map((c) => [c.stage, c.cards.map((card) => card.id)])) as Lists;
 }
 
+/**
+ * The board's latest card order, with the dragged card kept where the drag has it, so a
+ * refresh that lands mid-drag doesn't leave the drop working from an old order.
+ */
+export function rebaseLists(fresh: Lists, dragging: Lists, activeId: number): Lists {
+  const stage = containerOf(activeId, dragging);
+  const next = Object.fromEntries(
+    Object.entries(fresh).map(([s, ids]) => [s, ids.filter((id) => id !== activeId)]),
+  ) as Lists;
+  if (!stage || !next[stage]) return fresh;
+  // Keep it just below the card it was under, if that card is still in the column.
+  const was = dragging[stage].indexOf(activeId);
+  const above = was > 0 ? next[stage].indexOf(dragging[stage][was - 1]) : -1;
+  const index = was === 0 ? 0 : above >= 0 ? above + 1 : Math.min(was, next[stage].length);
+  next[stage].splice(index, 0, activeId);
+  return next;
+}
+
 function containerOf(id: UniqueIdentifier, lists: Lists): Stage | null {
   if (typeof id === "string" && id.startsWith("column-")) return id.slice("column-".length) as Stage;
   return (Object.keys(lists) as Stage[]).find((stage) => lists[stage].includes(Number(id))) ?? null;
@@ -65,6 +83,14 @@ export function Board({ board, onMove, onAdd, showingAll, onToggleAll }: Props) 
   const [lists, setLists] = useState<Lists | null>(null);
   const listsRef = useRef<Lists | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
+  const activeRef = useRef<number | null>(null);
+
+  // New data during a drag (another move's save coming back): follow it.
+  useEffect(() => {
+    if (listsRef.current && activeRef.current !== null) {
+      update(rebaseLists(listsOf(board), listsRef.current, activeRef.current));
+    }
+  }, [board]);
 
   const cardsById = useMemo(() => {
     const map = new Map<number, Deal>();
@@ -88,6 +114,7 @@ export function Board({ board, onMove, onAdd, showingAll, onToggleAll }: Props) 
   }
 
   function onDragStart(event: DragStartEvent) {
+    activeRef.current = Number(event.active.id);
     setActiveId(Number(event.active.id));
     update(listsOf(board));
   }
@@ -113,6 +140,7 @@ export function Board({ board, onMove, onAdd, showingAll, onToggleAll }: Props) 
     const current = listsRef.current;
     const id = Number(active.id);
     update(null);
+    activeRef.current = null;
     setActiveId(null);
     if (!over || !current) return;
     const to = containerOf(over.id, current);
@@ -128,6 +156,7 @@ export function Board({ board, onMove, onAdd, showingAll, onToggleAll }: Props) 
 
   function onDragCancel() {
     update(null);
+    activeRef.current = null;
     setActiveId(null);
   }
 

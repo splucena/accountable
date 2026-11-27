@@ -63,12 +63,13 @@ export function openTotals(columns: PipelineColumn[], lateCount: number): Pipeli
  * Move a card to `toIndex` in `toStage`'s column, adjusting every total that changes.
  * The column totals come from the server and count cards Won and Lost may hide,
  * so they're adjusted by the moved card rather than worked out from the cards shown.
+ * `as` puts that exact card in place of the moved one, to undo a move.
  */
-export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toIndex: number): Pipeline {
+export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toIndex: number, as?: Deal): Pipeline {
   const found = findCard(board, dealId);
   if (!found) return board;
   const { card, stage: fromStage } = found;
-  const moved = movedCard(card, toStage);
+  const moved = as ?? movedCard(card, toStage);
   const valueCents = toCents(card.value);
 
   const columns = board.columns.map((column) => {
@@ -88,6 +89,15 @@ export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toInde
 
   const lateCount = board.open.late_count - (card.is_late ? 1 : 0) + (moved.is_late ? 1 : 0);
   return { columns, open: openTotals(columns, lateCount) };
+}
+
+/**
+ * Undo one failed move on the board as it is now: only that card goes back, to where it
+ * was and as it was, so moves made since are kept.
+ */
+export function undoMove(board: Pipeline, original: Deal, fromStage: Stage, fromIndex: number): Pipeline {
+  if (!findCard(board, original.id)) return board;
+  return moveCard(board, original.id, fromStage, fromIndex, original);
 }
 
 /** The cards either side of `index` in a column, for the move request. */
