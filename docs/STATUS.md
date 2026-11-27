@@ -18,7 +18,9 @@ There is no application code yet, so there is nothing to run.
 
 - **MVP spec drafted** (`docs/spec.md`, branch `mvp`): requirements R1 to R49 and the design, with decisions 1 to 7 settled (funnel with a Lost category, a sixth brand color, Slate, deep shades for white text, bundled fonts) and concerns 8 to 13 still open. The brand skill gained Slate and the deep shades.
 - **Look chosen** (`docs/mockups/`): mockup B, "Command", for the dashboard and the pipeline, recorded with the reasons in `docs/spec.md` under "Chosen mockup".
+- **Build plan written** (`docs/plan.md`): files that change, eight phases, risks and the tests that prove it.
 
 ## Next
 
-- Answer the open concerns in `docs/spec.md`, then write `docs/plan.md` and build the MVP (Week 1 Day 3).
+- Install Node 24 or later before the build (this computer has Node 22.16).
+- Question the plan, then build the MVP from it in a fresh session (Week 1 Day 3).
