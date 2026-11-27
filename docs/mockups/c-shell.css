@@ -1,0 +1,22 @@
+/* Mockup C, "Airy": top navigation, a working column on the right, tinted stage columns. */
+:root { --ink: #073B4C; --muted: #5E747C; --page: #F0F4F5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: var(--page); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.nav { margin: 16px 28px 0; background: #fff; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; margin-right: 22px; padding-left: 4px; }
+.mark { width: 30px; height: 30px; border-radius: 50%; background: #073B4C; color: #06D6A0; display: grid; place-items: center; font-size: 15px; font-weight: 700; }
+.nav a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.nav a.on { background: #073B4C; color: #fff; }
+.nav .spacer { flex: 1; }
+.search { display: flex; align-items: center; gap: 8px; background: #F0F4F5; border-radius: 10px; padding: 8px 12px; width: 280px; color: var(--muted); font-size: 14px; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; border: 0; border-radius: 10px; padding: 9px 14px; display: inline-flex; align-items: center; gap: 8px; }
+.btn.primary { background: #06D6A0; color: #073B4C; }
+main { padding: 26px 28px 40px; }
+h1 { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.panel { background: #fff; border-radius: 20px; padding: 22px 24px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+.link { color: #0B6A8A; font-weight: 600; font-size: 13px; text-decoration: none; }
+.serif { font-family: "Instrument Serif", serif; font-style: italic; }

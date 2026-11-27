@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Mockup B · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b-shell.css">
+<script src="shared/data.js"></script>
+<script src="shared/charts.js"></script>
+<style>
+  .summary { background: #073B4C; color: #CDD8DB; border-radius: 20px; padding: 18px 24px; display: grid; grid-template-columns: auto auto 1fr; gap: 36px; align-items: center; margin-bottom: 20px; }
+  .summary .l { font-size: 12px; color: #9FB6BD; }
+  .summary .v { font-family: "JetBrains Mono"; font-size: 26px; font-weight: 600; color: #fff; }
+  .summary .v.green { color: #06D6A0; }
+  .mini { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .mini-l { display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; color: #9FB6BD; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(196px, 1fr)); gap: 16px; align-items: start; }
+  .colhead { border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .colhead .top-l { display: flex; justify-content: space-between; align-items: center; }
+  .colhead .name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .colhead .cnt { font-family: "JetBrains Mono"; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .colhead .vals { display: flex; justify-content: space-between; margin-top: 10px; font-family: "JetBrains Mono"; font-size: 14px; font-weight: 600; }
+  .colhead .vals small { display: block; font-family: "Instrument Sans"; font-weight: 500; font-size: 11px; opacity: .75; }
+  .colhead .plus { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.55); }
+  .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .card .row1 { display: flex; justify-content: space-between; gap: 8px; }
+  .card .n { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .card .o { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card .val { font-family: "JetBrains Mono"; font-size: 17px; font-weight: 600; margin: 12px 0 8px; }
+  .prob { display: flex; align-items: center; gap: 8px; font-family: "JetBrains Mono"; font-size: 12px; color: var(--muted); }
+  .prob .track { flex: 1; height: 5px; background: #EEF2F3; border-radius: 99px; overflow: hidden; }
+  .prob .track i { display: block; height: 100%; border-radius: 99px; }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; }
+  .card .date { font-family: "JetBrains Mono"; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .card.late { box-shadow: 0 0 0 2px #EF476F inset; }
+  .card.late .date { color: #C42350; font-weight: 600; }
+  .late-chip { background: #C42350; color: #fff; font-weight: 600; font-size: 11px; border-radius: 99px; padding: 2px 8px; }
+  .av { width: 24px; height: 24px; border-radius: 50%; font-size: 10px; font-weight: 700; display: grid; place-items: center; background: #073B4C; color: #CDD8DB; }
+  .card .foot { flex-wrap: wrap; gap: 6px; }
+  .tagc { white-space: nowrap; font-size: 11px; font-weight: 600; background: #EEF1F2; padding: 2px 8px; border-radius: 99px; }
+  .showall { display: block; text-align: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.6); }
+  .closed .card { background: rgba(255,255,255,.7); }
+  .closed .card .val { font-size: 15px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main>
+    <header class="top">
+      <div><h1>Pipeline</h1><p class="note">Drag cards between stages, or up and down to reorder</p></div>
+      <div class="top-right"><div class="search" id="search"></div><button class="btn primary" id="add"></button></div>
+    </header>
+    <section class="summary" id="summary"></section>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="b-shell.js"></script>
+<script>
+  shellNav("pipeline");
+  const M = MOCK;
+  document.getElementById("search").innerHTML = icon("search", 16) + "Search deals<span class='kbd'>/</span>";
+  document.getElementById("add").innerHTML = icon("plus", 16) + "Add deal";
+  const open = M.columns.filter((c) => c.open);
+  document.getElementById("summary").innerHTML = `
+    <div><div class="l">Open pipeline · ${M.openCount} deals</div><div class="v">${money(M.openValue)}</div></div>
+    <div><div class="l">Expected revenue</div><div class="v green">${money(M.openExpected)}</div></div>
+    <div><div class="mini">${open.map((c) => `<span style="flex:${c.value};background:${c.color}"></span>`).join("")}</div>
+      <div class="mini-l">${open.map((c) => `<span><span class="dot" style="background:${c.color};width:8px;height:8px"></span>${c.name} ${Math.round((c.value / M.openValue) * 100)}%</span>`).join("")}</div></div>`;
+
+  document.getElementById("board").innerHTML = M.columns.map((c) => {
+    const headBg = c.key === "won" ? "#073B4C" : c.key === "negotiation" ? c.deep : c.color;
+    const headInk = c.key === "won" ? "#CDD8DB" : c.key === "negotiation" ? "#fff" : "#073B4C";
+    const cards = c.cards.map((d) => `
+      <div class="card ${d.late ? "late" : ""}">
+        <div class="row1"><div><div class="n">${d.name}</div><div class="o">${d.org}</div></div><span class="av">${initials(d.contact)}</span></div>
+        <div class="val">${money(d.value)}</div>
+        ${c.open ? `<div class="prob"><div class="track"><i style="width:${d.prob}%;background:${c.color}"></i></div>${d.prob}%</div>
+        <div class="foot"><span class="date">${icon("calendar", 13)}${d.close}</span>${d.late ? '<span class="late-chip">Late</span>' : ""}</div>`
+        : `<div class="foot"><span class="date">${c.key === "won" ? "Won" : "Lost"} ${d.close}</span>${d.lostFrom ? `<span class="tagc">At ${d.lostFrom}</span>` : ""}</div>`}
+      </div>`).join("");
+    return `<section class="${c.open ? "" : "closed"}">
+      <div class="colhead" style="background:${headBg};color:${headInk}">
+        <div class="top-l"><span class="name">${c.name}<span class="cnt" style="background:rgba(255,255,255,.35)">${c.count}</span></span>${c.open ? `<span class="plus">${icon("plus", 15, headInk)}</span>` : ""}</div>
+        <div class="vals"><span><small>Value</small>${moneyShort(c.value)}</span><span style="text-align:right"><small>Expected</small>${moneyShort(c.expected)}</span></div>
+      </div>
+      ${cards}
+      ${c.open ? "" : `<a class="link showall" href="#">Show all ${c.count}</a>`}
+    </section>`;
+  }).join("");
+</script>
+</body>
+</html>

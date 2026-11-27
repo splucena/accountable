@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Mockup C · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c-shell.css">
+<script src="shared/data.js"></script>
+<script src="shared/charts.js"></script>
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; }
+  .totals { display: flex; gap: 12px; }
+  .tot { background: #fff; border-radius: 14px; padding: 10px 16px; }
+  .tot .l { font-size: 12px; color: var(--muted); }
+  .tot .v { font-family: "JetBrains Mono"; font-size: 20px; font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(196px, 1fr)); gap: 14px; align-items: start; }
+  .col { border-radius: 20px; padding: 14px 12px 12px; min-height: 660px; }
+  .ch { padding: 2px 6px 14px; }
+  .ch .r1 { display: flex; justify-content: space-between; align-items: center; }
+  .ch .name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .ch .cnt { font-family: "JetBrains Mono"; font-size: 12px; font-weight: 600; }
+  .ch .big { font-family: "JetBrains Mono"; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+  .ch .exp { font-family: "JetBrains Mono"; font-size: 12px; color: var(--muted); }
+  .card { background: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; }
+  .card .n { font-weight: 600; font-size: 14px; }
+  .card .o { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .card .b { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .card .val { font-family: "JetBrains Mono"; font-weight: 600; font-size: 15px; }
+  .card .meta { font-family: "JetBrains Mono"; font-size: 11px; color: var(--muted); text-align: right; }
+  .card.late .meta .dt { color: #C42350; font-weight: 600; }
+  .late-chip { display: inline-flex; align-items: center; gap: 4px; background: #C42350; color: #fff; font-family: "Instrument Sans"; font-weight: 600; font-size: 11px; border-radius: 99px; padding: 2px 8px; margin-top: 8px; }
+  .add { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 2px rgba(7,59,76,.12); color: var(--ink); }
+  .more { display: block; text-align: center; padding: 8px; }
+  .lostfrom { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<main>
+  <div class="head">
+    <div><h1>Pipeline</h1><p class="note">Drag a card to another stage, or up and down within one</p></div>
+    <div class="totals" id="totals"></div>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+<script src="c-shell.js"></script>
+<script>
+  shellNav("pipeline");
+  const M = MOCK;
+  document.getElementById("totals").innerHTML = `
+    <div class="tot"><div class="l">Open deals</div><div class="v">${M.openCount}</div></div>
+    <div class="tot"><div class="l">Open pipeline</div><div class="v">${money(M.openValue)}</div></div>
+    <div class="tot"><div class="l">Expected revenue</div><div class="v" style="color:#037A5C">${money(M.openExpected)}</div></div>
+    <button class="btn primary">${icon("plus", 16)}Add deal</button>`;
+  document.getElementById("board").innerHTML = M.columns.map((c) => `
+    <section class="col" style="background:${c.tint}">
+      <div class="ch">
+        <div class="r1"><span class="name" style="color:${c.text}"><span class="dot" style="background:${c.color}"></span>${c.name}</span><span class="cnt">${c.count} ${c.open ? "" : "all time"}</span></div>
+        <div class="big">${money(c.value)}</div>
+        <div class="exp">${money(c.expected)} expected</div>
+      </div>
+      ${c.open ? `<div class="add" style="margin-bottom:8px">${icon("plus", 14)}Add deal</div>` : ""}
+      ${c.cards.map((d) => `
+        <div class="card ${d.late ? "late" : ""}">
+          <div class="n">${d.name}</div>
+          <div class="o">${d.org}</div>
+          <div class="b"><span class="val">${money(d.value)}</span>
+            <span class="meta">${c.open ? `${d.prob}%<br>` : ""}<span class="dt">${d.close}</span></span></div>
+          ${d.late ? `<span class="late-chip">${icon("alert", 12, "#fff")}Late</span>` : ""}
+          ${d.lostFrom ? `<div class="lostfrom">Lost at ${d.lostFrom}</div>` : ""}
+        </div>`).join("")}
+      ${c.open ? "" : `<a class="link more" href="#">Show all ${c.count}</a>`}
+    </section>`).join("");
+</script>
+</body>
+</html>

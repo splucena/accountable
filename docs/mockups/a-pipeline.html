@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Mockup A · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a-shell.css">
+<script src="shared/data.js"></script>
+<script src="shared/charts.js"></script>
+<style>
+  .totals { display: flex; gap: 28px; align-items: center; }
+  .tot .l { font-size: 13px; color: var(--muted); }
+  .tot .v { font-family: "JetBrains Mono"; font-size: 22px; font-weight: 600; }
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 10px; padding: 9px 12px; width: 300px; color: var(--muted); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(196px, 1fr)); gap: 14px; align-items: start; overflow-x: auto; }
+  .col { background: #E6ECEE; border-radius: 14px; padding: 12px; min-height: 640px; }
+  .col.won { background: #DCE4E7; }
+  .col.lost { background: #E9EDEE; }
+  .ch { padding: 4px 4px 12px; }
+  .ch .name { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 15px; }
+  .ch .count { font-family: "JetBrains Mono"; font-size: 12px; background: #fff; border-radius: 99px; padding: 2px 8px; font-weight: 500; }
+  .ch .fig { display: flex; justify-content: space-between; font-family: "JetBrains Mono"; font-size: 13px; margin-top: 8px; }
+  .ch .fig span:last-child { color: var(--muted); }
+  .ch .fig small { font-family: "Instrument Sans"; font-size: 11px; color: var(--muted); display: block; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(7,59,76,.06); }
+  .card .n { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .card .o { font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+  .card .b { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono"; font-size: 13px; }
+  .card .b .val { font-weight: 600; }
+  .card .b .p { color: var(--muted); }
+  .card .d { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .card .d .when { display: inline-flex; align-items: center; gap: 5px; font-family: "JetBrains Mono"; }
+  .late-chip { background: #C42350; color: #fff; font-weight: 600; font-size: 11px; border-radius: 99px; padding: 2px 8px; font-family: "Instrument Sans"; }
+  .card.late .when { color: #C42350; font-weight: 600; }
+  .card .d { flex-wrap: wrap; gap: 6px; }
+  .card .d .when { white-space: nowrap; }
+  .lost-from { white-space: nowrap; font-size: 11px; background: #EEF1F2; color: #073B4C; padding: 2px 8px; border-radius: 99px; font-weight: 600; font-family: "Instrument Sans"; }
+  .av { width: 22px; height: 22px; border-radius: 50%; background: #F0F4F5; font-size: 10px; font-weight: 700; display: grid; place-items: center; color: var(--ink); font-family: "Instrument Sans"; }
+  .add { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); background: rgba(255,255,255,.6); border-radius: 10px; padding: 9px; }
+  .more { text-align: center; font-size: 13px; padding: 6px; }
+  .card.dragging { transform: rotate(2.5deg); box-shadow: 0 14px 30px rgba(7,59,76,.22); }
+  .drop { height: 72px; border-radius: 12px; background: rgba(17,138,178,.12); margin-bottom: 10px; outline: 2px dashed rgba(11,106,138,.45); outline-offset: -2px; }
+  .won .card .b .p, .lost .card .b .p { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <main>
+    <header class="top">
+      <div><h1>Pipeline</h1><p class="note">Drag a card to change its stage or its place in a column</p></div>
+      <div class="totals" id="totals"></div>
+    </header>
+    <div class="toolbar">
+      <div class="search" id="search"></div>
+      <span style="flex:1"></span>
+      <button class="btn primary"><span id="plus"></span>Add deal</button>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="a-shell.js"></script>
+<script>
+  shellNav("pipeline");
+  const M = MOCK;
+  document.getElementById("plus").innerHTML = icon("plus", 16);
+  document.getElementById("search").innerHTML = icon("search", 16) + "Search deals";
+  document.getElementById("totals").innerHTML = `
+    <div class="tot"><div class="l">Open pipeline · ${M.openCount} deals</div><div class="v">${money(M.openValue)}</div></div>
+    <div class="tot"><div class="l">Expected revenue</div><div class="v" style="color:#037A5C">${money(M.openExpected)}</div></div>`;
+
+  const card = (d, c, extra = "") => `
+    <div class="card ${d.late ? "late" : ""} ${extra}">
+      <div class="n">${d.name}</div><div class="o">${d.org}</div>
+      <div class="b"><span class="val">${money(d.value)}</span><span class="p">${d.prob}%</span></div>
+      <div class="d"><span class="when">${icon("calendar", 13)}${d.close}</span>
+        ${d.late ? '<span class="late-chip">Late</span>' : d.lostFrom ? `<span class="lost-from">At ${d.lostFrom}</span>` : `<span class="av">${initials(d.contact)}</span>`}</div>
+    </div>`;
+
+  document.getElementById("board").innerHTML = M.columns.map((c) => {
+    let cards = c.cards.map((d) => card(d, c));
+    // Show a drag in progress: Cold chain sensors lifted from Qualified, held over Proposal.
+    if (c.key === "qualified") cards[1] = '<div class="drop"></div>';
+    if (c.key === "proposal") cards.splice(1, 0, card(M.columns[1].cards[1], c, "dragging"));
+    return `<section class="col ${c.key}">
+      <div class="ch">
+        <div class="name"><span><span class="dot" style="background:${c.color}"></span>${c.name}</span><span class="count">${c.count}</span></div>
+        <div class="fig"><span><small>Value</small>${moneyShort(c.value)}</span><span style="text-align:right"><small>Expected</small>${moneyShort(c.expected)}</span></div>
+      </div>
+      ${cards.join("")}
+      ${c.open ? `<div class="add">${icon("plus", 14)}Add deal</div>` : `<div class="more"><a class="link" href="#">Show all ${c.count}</a></div>`}
+    </section>`;
+  }).join("");
+</script>
+</body>
+</html>

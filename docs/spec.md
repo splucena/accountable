@@ -178,17 +178,39 @@ JSON over `/api`. List endpoints take `q`, `sort`, `order` (`asc` or `desc`), `p
 
 Every response that includes a deal includes `is_late`, worked out by the backend (Concern 12). Every response with a follow-up includes its state: `overdue`, `today`, `upcoming` or `later`.
 
+### Chosen mockup
+
+The look follows mockup B, "Command", for both screens: `docs/mockups/b-dashboard.html` and `docs/mockups/b-pipeline.html`, with their screenshots beside them. Mockups A and C stay in `docs/mockups/` for reference.
+
+Why B:
+
+- The Midnight top panel puts the four figures that matter most and the revenue trend in one place, so the dashboard reads at a glance and looks the most striking of the three.
+- The pipeline's solid stage-colored column headers make the six stages easy to tell apart, and the figures in them are easy to read.
+- Follow-ups split into Overdue, Due today and Coming up make it plain what to do first.
+- The slim icon rail leaves more width for the six-column board.
+
+Where the build differs from the mockup:
+
+- The search boxes in the mockup's header are left out. The intent asks for search in each table, not a search across the whole app or the board, so the header keeps only the page's main action.
+- The funnel's Negotiation band uses Cerulean Deep, because it carries a white label (Decision 5). The mockup used the bright Cerulean there.
+- The mockup's figures are sample values; the app shows the real data.
+
 ### Screens and layout
 
-**Shell.** A fixed left sidebar on Midnight with the Accountable wordmark at the top and links to Dashboard, Pipeline, Deals, Contacts and Organizations, each with a Lucide icon. The current page's link sits on a Sea Green pill with Midnight text. The main area has the page background, a page title in Instrument Sans at 28px semibold, the page's main action at the top right, and content in white rounded panels.
+**Shell.** A fixed icon rail, 96px wide, on Midnight. The Accountable mark sits at the top in a Sea Green rounded square, then links to Dashboard, Pipeline, Deals, Contacts and Organizations, each a Lucide icon with a short label under it in Sea Mist. The current page's link has a faint Sea Green background, a Sea Green icon and a white label. The main area has the page background, a page title in Instrument Sans at 28px semibold on the left, the page's main action (such as "Add deal" in Sea Green) on the right, and content in white panels with 18px rounded corners.
 
-**Dashboard.** Top row: four figure cards (R38), the numbers set in JetBrains Mono at 32px with the currency, for example `$184,500`. Second row: the revenue line chart (two-thirds width) next to the pipeline-by-stage bars. Third row: the deals-won bar chart next to the funnel, with the Lost category as a stacked Slate bar beside the funnel, each segment labelled with the stage it was lost from. Bottom row: follow-ups (overdue ones marked in Raspberry Deep) next to recent activity. A one-line greeting at the top in Instrument Serif italic, such as "Here's how sales are going this month", is the page's only use of the accent font.
+**Dashboard.** Four rows:
+
+1. **Top panel**, Midnight, full width, 22px corners. On the left, a greeting in Instrument Serif italic in white ("Good afternoon. Here's how sales are going in November.", the page's only use of the accent font), then the four figures (R38) in a two-by-two grid, in JetBrains Mono at 28px: open pipeline (with the count of open and late deals, late in Coral), expected revenue in Sea Green, revenue won this month and deals won this month, each with last month for comparison. On the right, the revenue line chart (R39) in Sea Green with a soft fill under the line, on faint Sea Mist grid lines, with a Revenue and Deals switch.
+2. **Open pipeline by stage** (R41), full width. One bar split into the four open stages, each segment's width its share of the open value and labelled with that value. Under it, a card per stage with its count, total value, expected revenue and probability. The total and expected revenue sit at the top right.
+3. **Sales funnel** (R42) next to **Deals won** (R40). The funnel is drawn as a funnel of five bands, New to Won in the stage colors, with each band's value and its share of New beside it. The Lost panel sits to its right: the total lost, then a row for each stage it was lost from, with a Slate bar for its share. Deals won is a bar chart in Sea Mist with the current month in Sea Green and each bar's count above it, and the 12-month total at the top right.
+4. **Follow-ups** (R44) next to **Recent activity** (R43). Follow-ups are in three lanes, Overdue, Due today and Coming up, each headed with its count. Each follow-up is a small card, tinted pale Raspberry when overdue and pale Marigold when due today, with the task, the contact and record, the due date and a "Done" button. Recent activity is a timeline with a vertical line; notes, calls and emails have a white circle with their icon, and system entries a Midnight circle with a Sea Green arrow. Each entry links to its record.
 
 **Organizations, Contacts, Deals tables.** A panel holding a toolbar (search box, the Contacts status filter as a segmented control, the Add button in Sea Green) above the table. Rows are 44px high, numbers and dates right-aligned in JetBrains Mono, status and stage as colored chips. Pagination sits below the table. Empty results say "No contacts match 'smith'" with a button to clear the search.
 
 **Record pages.** A header panel with the name, key details and Edit and Delete buttons. Below it, two columns: on the left the linked records (an organization's contacts and deals; a contact's organization and deals; a deal's organization and contact); on the right the timeline, with "Log activity" at its top. Each timeline entry has an icon for its type, the description, the date and time, any linked record, and a follow-up chip. System entries are shown smaller and in a muted color so notes, calls and emails stand out.
 
-**Pipeline.** A header with the open pipeline's total value and expected revenue. Six columns side by side, each about 280px wide with horizontal scrolling if the window is narrow. Each column's header has the stage name with a small dot in its color, the count, total value and expected revenue, and an "Add deal" button. Cards are white, rounded, with a slight shadow while dragged. Late cards have a Raspberry Deep "Late" chip. Won and Lost columns have a pale tint of Midnight and Slate so they read as closed.
+**Pipeline.** Under the title, a Midnight summary bar shows the open pipeline's total value and deal count, the expected revenue in Sea Green, and a thin bar split by each open stage's share of the value with its percentage. Below it, six columns side by side, at least 196px wide each, scrolling sideways if the window is too narrow. Each column has a solid header in its stage color: New, Qualified and Proposal in their colors with Midnight text, Negotiation in Cerulean Deep with white text, Won in Midnight with Sea Mist text and Lost in Slate with Midnight text. The header shows the stage name, the count, total value and expected revenue, and, on open stages, a "+" button to add a deal at that stage. Cards are white with 14px corners and show the deal's name, organization, the main contact's initials in a Midnight circle, the value in JetBrains Mono, a thin probability bar in the stage color with the percentage, and the close date. Late cards have a Raspberry outline all round and a Raspberry Deep "Late" chip, and the date turns Raspberry Deep. Won and Lost cards are paler and show "Won" or "Lost" with the date, and Lost cards a chip naming the stage they were lost from. A card lifts with a shadow while dragged. Won and Lost end with "Show all".
 
 **Dialogs.** Centered, rounded, white, with a dimmed backdrop. Forms are one column, labels above fields, error messages in Raspberry Deep below each field. The save button is Sea Green with Midnight text; delete confirmation uses a Raspberry Deep button with white text.
 
@@ -217,7 +239,7 @@ The brand skill takes priority over general design guidance.
 
 For small text in a brand color on white, use the darkened shades: Sea Green `#037A5C`, Marigold `#8A5A00`, Coral `#B4532F`, Cerulean Deep `#0B6A8A`, Raspberry Deep `#C42350`. Each meets 4.5:1 on white. Slate is too light for text on white, so text in a Slate context is Midnight. Charts use Sea Green, Marigold and Coral first, then Cerulean, Raspberry and Slate, as the brand sets out. The stage colors are fixed so a stage looks the same on every screen.
 
-**Surfaces.** Panels have rounded corners (12px), no outline and at most a very soft shadow. No border on one edge of a panel, no line across the top of the page, and no gradient fills except, at most, a faint fill under the revenue line.
+**Surfaces.** Panels have rounded corners (18px, 14px for cards), no outline and at most a very soft shadow. No border on one edge of a panel, no line across the top of the page, and no gradient fills except, at most, a faint fill under the revenue line.
 
 **Tone.** Plain business English, short labels ("Add deal", "Log activity", "Mark done"), no jargon and no exclamation marks. Money always shows the currency: `$12,500`, and large figures on the dashboard may shorten to `$1.2M`. Messages say what happened and what to do: "Enter an email address like name@company.com."
 
