@@ -250,3 +250,214 @@ description: Accountable's fonts, colors and tone.
 ## Fonts
 - Instrument Sans for text
 - JetBrains Mono for numbers
+
+Skills in practice
+
+Loaded on demand
+- Only the name and description sit in context until the skill is used
+
+Used two ways
+- Claude picks it when the task matches, or you type /brand
+
+Install a published skill
+- Vercel's npx skills add works in all six agents
+
+Best for your own repo
+- Expertise about this codebase, kept with the code
+
+Skills link: https://www.skills.sh/
+
+Plugins
+Skills, subagents, hooks and MCP servers bundled for one install
+
+Markeplaces
+- Antrohpic's official one is built in
+- Add more with /plugin marketplace add
+
+Install
+- /plugin install name@marketplace, then pick a scope
+
+Project scope
+- Turned on for the team in .claude/settings.json
+
+Check its context cost
+- The install screen shows the tokens ta adds
+
+frontend-design plugin
+From Anthropic's marketplace
+
+One skill
+- Design guidance for front ends that don't look AI-generated
+
+Alongside the brand skill
+- Our brand conmes first, as intent.md says
+
+Updates
+- automatic from Anthropic
+
+The context window
+AGENTS.md, MCP tools and skills all use context
+
+The input context contains:
+- System prompt
+- AGENTS.md
+- MCP tools
+- Skills
+- Conversation history
+- Free space
+
+Compacting
+1. Summarizes the history - the conversation so far becomes a short summary
+2. Ensures AGENTS.md is in context - and skills definitions, MCP servers
+3. Carries on - the session carries on from the summary with space to work
+4. Automatic or by hand - Cluade code compacts as the window fills, or run /compact yourself
+
+Limitations: the original frustrations
+- well recognized problems over the last few years
+
+Confident errors
+- mistakes stated with conviction
+- worse outside Python and TS
+- insidious in AI-written emails
+
+Over-engineering
+- extra abstractions and helpers
+- overly defensive code where simple would do
+
+The vide-coded tells
+- visual fatigue: purple gradients
+- one-edge borders, grid lines
+- claude-speak in rules of three
+- load-bearing spines, anyone?
+
+Jumping to conclusions
+- settles on a cause too early
+- Got it! This is a known problem with LLMs
+
+Over-verbose
+- READMEs hundreds of lines long
+- Directory listings and emojis
+- Exception handlers everywhere
+
+Out-of-date knowledge
+- reaches for old libraries and APIs
+- Corrects new model names back to ones it already knows
+
+Context rot
+- quality drops as a long session fills the context window
+- details can be lost in compaction
+
+Prompt injection
+- follows malicious instructions in a web page, issue or README
+- an attacker can misuse its tools
+
+Sycophancy
+- it can be galling, "You're absolutely right!"
+
+Limitations: the new frustrations
+- the challenges people have experienced more recently
+
+Skills atrophy
+- our expertise can fade as we rely on the agent more
+
+The temptation to get lazy
+- a few wins and you stop checking until you get caught out
+
+Gradual slopification
+- bloated code can pile up until it's impenetrable
+
+Excessive tenacity
+- persistent enought to hard-code answers so the tests pass
+
+Overwhelming productivity
+- a tsunami of PRs to review plus vulnerability reports
+
+Used by the other team
+- attackers use coding agents to find weaknesses to exploit
+
+The productivity tax
+- 10x for one person can add 10% comprehension overhead for 100
+
+Losing the joy
+- solving problems si the fun part
+- many feels a sense of lost craft
+
+Be able to capitilize on the benfits and be able to mitigate the downsides.
+Be cognizant of the Limitations of the coding agents.
+
+The AI-native SDLC
+Plan 
+- Claude asks,
+then drafts, intent.md
+
+Design
+- Requirements and design in one session
+
+Build
+- A plan first, then tests and code
+
+Test
+- Evals run all through the build
+
+Deploy
+- Agents review and hooks act as gates
+
+Maintain
+- Agents monitor what runs in production
+
+Feed back loop: A problem in production starts the next loop
+
+Each stage ends with an artifact: intent.md, spec.md, plan.md
+, the diff and its tests, the reviewed PR and the incident record
+
+Why the AI SDLC matters
+- faster coding puts more pressure on planning, review, and release
+
+The bottleneck moves
+- agents can cut the build timeline. Planning, review and release have more focus.
+- Antrophic's SDLC playbook
+
+Similar stages across five vendors
+- OpenAI, Google, Anthropic, AWS and Atlassian descrivbe much the same lifecycle
+- Published 2025 and 2026
+
+Employers are starting to ask
+- Experience of engineering delivery using an agentic SDLC
+- JPMorgan job posting
+
+How today works
+
+In each stage you were a different hat
+Stage -> Your hat -> You bring -> You commit
+Plan -> Product owner -> Intent -> docs/intent.md
+Design -> Product owner -> Taste -> docs/spec.md and mockup
+Build -> Engineer -> Judgment -> docs/plan.md and the code
+Test -> Engineer -> Judgment -> Tests and one check command
+Deploy -> Reviewer, then release manager -> Accountability -> REVIEW.md and the merge
+Maintain -> Product owner -> Judgment -> Notes in docs/STATUS.md
+
+Stage 1: Plan 
+
+Your hat: Product owner
+
+Turn an idea into intent.md with Claude
+
+Traditional
+Ticket and user stories
+Refinement meetings
+A handoff at every step
+
+AI-native
+Talk it through with Claude
+It asks about scope, users, constraints, and success
+It writes the intent.md 
+
+docs/intent.md in Accountable
+## Problem
+## Proposed outcome
+## Affected users and systems
+## Constraints
+## Success criteria
+## Open questions
+
+Antrohpic's template with added success criteria
