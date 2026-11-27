@@ -16,6 +16,8 @@ There is no application code yet, so there is nothing to run.
   - **Data and tables:** it should handle about 1,000 organizations, 5,000 contacts and 2,000 deals, with tables split into pages.
   - **New success criteria:** form checks, speed, and keyboard use.
 
+- **MVP spec drafted** (`docs/spec.md`, branch `mvp`): requirements R1 to R49 and the design, with decisions 1 to 7 settled (funnel with a Lost category, a sixth brand color, Slate, deep shades for white text, bundled fonts) and concerns 8 to 13 still open. The brand skill gained Slate and the deep shades.
+
 ## Next
 
-- Write `docs/spec.md` and `docs/plan.md` from the intent, then build the MVP (Week 1 Day 3).
+- Answer the concerns in `docs/spec.md`, choose a mockup, then write `docs/plan.md` and build the MVP (Week 1 Day 3).

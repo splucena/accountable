@@ -461,3 +461,79 @@ docs/intent.md in Accountable
 ## Open questions
 
 Antrohpic's template with added success criteria
+
+Plan: the interview
+- Sharpen intent.md before anaything is built
+
+1. Ask Claude to interview you
+- Read docs/intent.md and interview me about anything unclear or missing: scope
+, users, constraints, and what success looks like. Then upadte intent.md with my
+answers
+
+2. Answer its questions
+- Claude Code asks multiple-choice questions, and you can type your own answer
+
+3. Read the changes
+- VS Code's Source Control view shows wach edit. Fix anything Claude got wrong
+
+Commit: git add .
+    git commit -m "Plan: intent.md agreed"
+
+Stage 2: Design
+Your hat: Product owner
+
+- requirements and design in one session with Claude
+
+From intent.md to spec.md
+- Claude writes requirements and design
+
+Skills apply your standards
+- the brand skill shapes the spec
+
+Concerns are flagged
+- you resolve gaps and conflicts
+
+A mockup for the look
+- Anthropic playbook uses Claude Design
+
+The product owner checks
+- It solves the problem in intent.md
+- The open questions are answered or carried forward
+- Each concern is resolved
+- The mockup follows the brand
+
+Design: the spec
+Your hat: Product owner
+
+1. Ask for the spec
+- Read docs/intent.md and write docs/spec.md with the requirements and the 
+design for the MVP. Use the brand skill. List any concerns at the top
+
+2. Resolve concerns
+- Answer each one and ask Claude to update spec.md 
+
+3. Review it
+- check it against the problem and open questions in intent.md
+
+Commit: git add .
+    git commit -m "Design: spec.md"
+
+Design: choose the look
+Your hat: Product owner
+
+Choose from three mockups
+
+1. Ask three mockups
+- Make three different mockups of the MVP's dashboard and pipeline as HTML files
+in docs/mockups/, following spec.md and the brand skills. Take a screenshot of each
+with Playwright and save it beside the HTML.
+
+2. Pick one
+- Open the screenshots in VS Code and choose the one you like best
+
+3. Record your choice
+- Ask Claude to record your choice and your reasons in docs/specs.md
+
+Commit: git add .
+    git commit -m "Design: chosen mockup"
+
