@@ -1,0 +1,252 @@
+AI SDLC in Industry
+
+Deliver as a Team
+Large Codebases, Security, Testing
+Cloud Agents, Software Factory
+Capstone
+
+The AI SDLC
+Coding Agents Crash Course
+Anthropic AI-SDLC
+Harness Engineering
+Subagents and Agents Teams
+
+The Role of Humans in the Age of AI
+
+Intent
+- Engineers define intent, author precise specification
+-- Dell job posting
+
+Judgment
+- your judgment on direction, architecture, and
+verifying outcomes --Wolt (DoorDash)
+
+Taste
+- ...taste, and the skill to verify AI output
+--Google
+
+Accountability
+- Human remain accountable for every decision that 
+requiress judgment. --Antrophic
+- GPT, Claude, Gemini models
+
+What is an LLM
+- a statistical pattern matcher
+- follows the transformer architecture
+- predicts what's more likely to follow
+
+Software
+- code that runds the LLM (inference)
+- OpenAI Platform, AWS BedRock, OpenRouter
+
+Product
+- an end-user application
+- ChatGPT, Claude Code, Atlassian Rovo
+
+6 tricks that turn GPT into ChatGPT
+
+1. Autoregression
+- The LLM predicts the next token. That token
+is added to the input before the next prediction.
+Theis repeats to generate the answer.
+
+2. Chat
+- Trained on conversations such as:
+User: aaa
+Assisstant: bbb
+User: ccc
+Assistant: ddd
+Inputs use the same instructure.
+
+Reinforcement Learning from Human Feedback (RLHF)
+
+3. Reasoning
+- Training examples include reasoning
+User: aaa
+Assistant's thinking: bbb
+Assisstant: ccc
+The model still predicts tokens.
+
+RLVR - Reinforced Learning with Verifiable Rewards
+
+4. Conversation history (Illusion of memory)
+- The conversation is included with each request.
+This is short-term memory.
+
+5. Context
+- Background information helps model give a more
+accurate answer. Inpired the RAG technique.
+
+6. tools
+- Equip an LLM with capabilities beyond
+generating tokens.
+
+Tokens and the context window
+
+Tokens 
+a chunk of text, about three quarters of a word on average
+
+Input token (the context)
+- System prompt, tools, conversation history, user prompt
+relevant context.
+
+Output tokens
+- Generated one token at a time by the model and then
+included in input
+
+Context window
+- Max number of tokens a model can work with (input + output)
+- This is an LLM constraint
+
+- prompt caching
+- quota
+
+Intelligence, Speed, Cost per Task
+https://artificialanalysis.ai
+
+Three definitions of Agents
+- Ai systems that can do work for you independently - Sam Altman
+- AI systems where an LLM controls the workflow -Eary 2025 consensus (Antrohpic, HuggingFace...)
+- An LLM with tools in a loop to achieve a goal -Late 2025
+- an LLM + a harness (tools, loop, goal)
+
+Coding Agent
+- an agent optimized for writing software
+- an LLM + coding harness
+
+Coding Agent = LLM + Harness
+Pick the harness and pick the LLM
+(Harness from the labs themselves are typically intended for ther LLMs)
+
+The harness
+- The software that runs the agent loop
+Claude Code, Codex, Github Copilot, Cursor, OpenCode, Pi
+
+The LLM
+- The model that does the thinking
+Claude Opus 5.5, GPT-6 Astra, Gemini 4 Argaon
+Grok 4.7, Kimi K3.1 Pro, Qwen3.8-Max
+
+Markdown and progressive disclosure
+- Keep agents.md short and point to the files the agent needs
+- let the agent decide which context window to load next
+- be clear and concise, favor positives over negative, what it should do
+and not what it must not do, experiment, experiment 
+
+Four scopes
+- Cluade Code reads settings from four places in priority order
+
+1. Managed - manage-settings.json - Your whole organization; set by IT
+2. Local - .claude/settings.local.json - Just you, in the repo; not in git
+3. Project - .claude/settings.json - The whole team; in git
+4. User - ~/.claude/settings.json - Just you; in every repo
+
+settings.json and settings.local.json
+Most common to set interactively rather than editing the file directly
+
+.claude/settings.json
+{
+    "permissions": {
+        "allow": ["Bash(npm test)"],
+        "ask": ["Bash(git push *)"],
+        "deny": ["Read(./.env)"]
+    }
+}
+- commited for the whole team
+- we add these three rules on the next slide with /permissions
+
+.claude/settings.local.json
+- just yours and kept out of git
+
+{
+    "permissions": {
+        "allow": [
+            "Bash(git commit *)"
+        ]
+    }
+}
+Answer "Yes, and don't ask again" and Claude Code
+writes the rule here
+
+Permissions
+What agents can do without checking
+
+Modes: Shift + Tab
+
+Manual 
+- asks before edits and commands
+
+Accept edits
+- edits file without asking
+
+Plan
+- reads and plans; no edits until you approve
+
+Auto (default)
+- a second model reviews commands
+
+Bypass (opt-in) YOLO mode (You Only Live Once)
+- for isolated containers and VMs
+- not in the options you need to start claude with these command
+cluade --dangerously-skip-permissions
+
+Rules in settings.json
+allow Bash(npm test)
+ask Bash(git push *)
+deny Read(./.env)
+
+Deny beats allow in every mode
+In Auto, broad allow rules such as 
+Bash(npm run *) are dropped
+
+
+MCP servers
+- Model Context Protocols: an open standard for adding tools to agents
+
+Add a server from the terminal
+claude mcp add -s project playwright -- npx @playwright/mcp@latest
+
+Playwright
+- Lets the agent test the app in a browser
+
+The command writes .mcp.json
+- Commit it to share with your team
+
+Scopes
+- sets local (the default) project or user
+
+Approve it on restart
+- claude Code asks before starting it
+
+Code Mode
+The agent writes a short script that calls its tools
+
+Direct tool calls
+- Every call and every result passes through the model's context
+
+Code Mode
+- A script in a sandbox calls the tools 
+- The model sees only the script's output
+
+Code Mode support in the coding agents
+OpenCode - On by default for MCP servers
+Pi - Switches on when an MCP server connects
+Codex - In development, off by default
+Claude Code, Copilot, Cursor - None: they load MCP tool details when needed
+
+
+Skills
+Markdown files and potentially scripts only loaded when needed
+
+.claude/skills/brand/SKILLS.md
+
+---
+name: brand
+description: Accountable's fonts, colors and tone.
+    Use for any UI work
+---
+# Brand
+
+## Fonts
+- Instrument Sans for text
+- JetBrains Mono for numbers
