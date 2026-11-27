@@ -82,3 +82,6 @@ tmp/
 data/
 e2e/.tmp/
 frontend/dist/
+
+# Notes
+notes.txt
