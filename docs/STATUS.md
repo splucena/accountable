@@ -13,11 +13,12 @@ You need Node 24 or later (Node 26 LTS is installed), uv, and Google Chrome for 
 
 ## Done
 
-- **MVP built** (`docs/plan.md`, all eight phases, branch `mvp`):
+- **Docs reorganized** (branch `harness`): `docs/spec.md` now describes the whole product as it stands, with the problem statement, and the settled decisions and concerns folded in as Rules 1 to 7 and into the requirements (R1 to R49 keep their numbers). The MVP's intent and plan moved to `docs/changes/mvp/`. AGENTS.md says to read the spec first and only the current change's folder; REVIEW.md flags code the spec doesn't describe.
+- **MVP built** (`docs/changes/mvp/plan.md`, all eight phases, branch `mvp`):
   - **Backend:** FastAPI on SQLite through SQLAlchemy Core. Money in whole cents. Every stage-change rule (probability, "Moved from" entry, funnel fields, close date, customer on Won) lives in one service the board and the form share. Deletes follow R19 to R21 in one transaction. The backend alone decides late, due and overdue.
   - **Frontend:** React and TypeScript after mockup B. Searchable, sortable, paged tables; forms with the same checks and messages as the backend; keyboard use throughout; drag and drop (mouse and keyboard) on the board with figures that change on drop and roll back if the save fails; the dashboard's line, bar, pipeline and funnel charts.
   - **Tests:** 161 pytest tests (including a speed test with 1,000 organizations, 5,000 contacts and 2,000 deals, every call under 300 ms), 48 Vitest tests and 31 Playwright tests in Google Chrome. Each end-to-end test fails on any console error or warning.
-- **Earlier on this branch:** the MVP intent clarified (`docs/intent.md`), the spec written (`docs/spec.md`, R1 to R49, decisions 1 to 7; concerns 8 to 13 built as proposed), mockup B chosen (`docs/mockups/`), and the build plan (`docs/plan.md`).
+- **Earlier on this branch:** the MVP intent clarified (`docs/changes/mvp/intent.md`), the spec written (`docs/spec.md`, R1 to R49, decisions 1 to 7; concerns 8 to 13 built as proposed), mockup B chosen (`docs/mockups/`), and the build plan (`docs/changes/mvp/plan.md`).
 
 ### Where the build differs from the plan
 

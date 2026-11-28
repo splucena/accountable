@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/intent.md` asks for, as `docs/spec.md` specifies it. Requirement numbers (R1 to R49) and decision and concern numbers refer to the spec. Concerns 8 to 13 are still open in the spec; the build follows their proposed answers unless they change before it starts.
+This plan builds what `docs/changes/mvp/intent.md` asks for, as `docs/spec.md` specifies it. Requirement numbers (R1 to R49) and decision and concern numbers refer to the spec. Concerns 8 to 13 are still open in the spec; the build follows their proposed answers unless they change before it starts.
 
 ## Files that change
 
@@ -156,7 +156,7 @@ Check: the Phase 7 Vitest tests and the dashboard end-to-end tests pass.
 1. Run the whole end-to-end suite, including keyboard use, console errors and the speed check.
 2. Compare each screen with mockup B's screenshots using Playwright, and fix what differs.
 3. Update `docs/STATUS.md` and `AGENTS.md` with how to install, run, seed and test.
-4. Go through every success criterion in `docs/intent.md` in a real browser, the way a salesperson would (criterion 9).
+4. Go through every success criterion in `docs/changes/mvp/intent.md` in a real browser, the way a salesperson would (criterion 9).
 
 Check: `npm test` passes from a clean clone after `npm install` and `uv sync`.
 
