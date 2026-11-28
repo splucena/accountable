@@ -14,16 +14,27 @@ export function Pagination({ page, pageSize, total, noun, onPage }: Props) {
   return (
     <nav className="pagination" aria-label="Pages">
       <span>
-        {total.toLocaleString("en-US")} {total === 1 ? noun.replace(/s$/, "") : noun}
+        {total.toLocaleString("en-US")}{" "}
+        {total === 1 ? noun.replace(/s$/, "") : noun}
       </span>
       <div className="pages">
-        <button type="button" className="btn secondary small" onClick={() => onPage(page - 1)} disabled={page <= 1}>
+        <button
+          type="button"
+          className="btn secondary small"
+          onClick={() => onPage(page - 1)}
+          disabled={page <= 1}
+        >
           <ChevronLeft size={14} aria-hidden /> Previous
         </button>
         <span aria-live="polite">
           Page {Math.min(page, pages)} of {pages}
         </span>
-        <button type="button" className="btn secondary small" onClick={() => onPage(page + 1)} disabled={page >= pages}>
+        <button
+          type="button"
+          className="btn secondary small"
+          onClick={() => onPage(page + 1)}
+          disabled={page >= pages}
+        >
           Next <ChevronRight size={14} aria-hidden />
         </button>
       </div>

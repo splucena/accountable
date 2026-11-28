@@ -19,7 +19,10 @@ export function OrganizationsPage() {
   const list = useListState("name");
   const result = useList<OrganizationRow>("organizations", list.query);
   const remove = useDeleteRecord("organizations");
-  const [form, setForm] = useState<{ open: boolean; record: OrganizationRow | null }>({ open: false, record: null });
+  const [form, setForm] = useState<{
+    open: boolean;
+    record: OrganizationRow | null;
+  }>({ open: false, record: null });
   const [deleting, setDeleting] = useState<OrganizationRow | null>(null);
 
   const columns = useMemo(
@@ -28,12 +31,30 @@ export function OrganizationsPage() {
         helper.accessor("name", {
           header: "Name",
           meta: { sort: "name", className: "name" },
-          cell: (info) => <NameLink to={`/organizations/${info.row.original.id}`}>{info.getValue()}</NameLink>,
+          cell: (info) => (
+            <NameLink to={`/organizations/${info.row.original.id}`}>
+              {info.getValue()}
+            </NameLink>
+          ),
         }),
-        helper.accessor("industry", { header: "Industry", meta: { sort: "industry" }, cell: (info) => info.getValue() ?? "" }),
-        helper.accessor("website", { header: "Website", meta: { sort: "website" }, cell: (info) => info.getValue() ?? "" }),
-        helper.accessor("contacts_count", { header: "Contacts", meta: { sort: "contacts_count", numeric: true } }),
-        helper.accessor("deals_count", { header: "Deals", meta: { sort: "deals_count", numeric: true } }),
+        helper.accessor("industry", {
+          header: "Industry",
+          meta: { sort: "industry" },
+          cell: (info) => info.getValue() ?? "",
+        }),
+        helper.accessor("website", {
+          header: "Website",
+          meta: { sort: "website" },
+          cell: (info) => info.getValue() ?? "",
+        }),
+        helper.accessor("contacts_count", {
+          header: "Contacts",
+          meta: { sort: "contacts_count", numeric: true },
+        }),
+        helper.accessor("deals_count", {
+          header: "Deals",
+          meta: { sort: "deals_count", numeric: true },
+        }),
         helper.display({
           id: "actions",
           header: () => <span className="visually-hidden">Actions</span>,
@@ -52,12 +73,23 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" subtitle="The companies you do business with" />
+      <PageHeader
+        title="Organizations"
+        subtitle="The companies you do business with"
+      />
       <section className="panel table-panel">
         <div className="toolbar">
-          <SearchBox label="Search organizations" value={list.query.q} onChange={list.setSearch} />
+          <SearchBox
+            label="Search organizations"
+            value={list.query.q}
+            onChange={list.setSearch}
+          />
           <div className="grow" />
-          <button type="button" className="btn primary" onClick={() => setForm({ open: true, record: null })}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setForm({ open: true, record: null })}
+          >
             <Plus size={16} aria-hidden /> Add organization
           </button>
         </div>
@@ -74,7 +106,13 @@ export function OrganizationsPage() {
             list.query.q ? (
               <>
                 <span>No organizations match “{list.query.q}”</span>
-                <button type="button" className="btn secondary small" onClick={() => list.setSearch("")}>Clear search</button>
+                <button
+                  type="button"
+                  className="btn secondary small"
+                  onClick={() => list.setSearch("")}
+                >
+                  Clear search
+                </button>
               </>
             ) : (
               <span>No organizations yet. Add the first one.</span>
@@ -82,7 +120,13 @@ export function OrganizationsPage() {
           }
         />
         {result.data ? (
-          <Pagination page={result.data.page} pageSize={result.data.page_size} total={result.data.total} noun="organizations" onPage={list.setPage} />
+          <Pagination
+            page={result.data.page}
+            pageSize={result.data.page_size}
+            total={result.data.total}
+            noun="organizations"
+            onPage={list.setPage}
+          />
         ) : null}
       </section>
       <OrganizationForm

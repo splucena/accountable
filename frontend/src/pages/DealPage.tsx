@@ -23,7 +23,8 @@ export function DealPage() {
   const [logging, setLogging] = useState(false);
 
   const deal = record.data;
-  if (!deal) return <PageState loading={record.isLoading} error={record.error} />;
+  if (!deal)
+    return <PageState loading={record.isLoading} error={record.error} />;
 
   return (
     <>
@@ -50,7 +51,15 @@ export function DealPage() {
           <Fact label="Expected revenue" mono>
             {money(deal.expected)}
           </Fact>
-          <Fact label={isOpen(deal.stage) ? "Expected close" : `${stageInfo(deal.stage).label} on`} mono late={deal.is_late}>
+          <Fact
+            label={
+              isOpen(deal.stage)
+                ? "Expected close"
+                : `${stageInfo(deal.stage).label} on`
+            }
+            mono
+            late={deal.is_late}
+          >
             {day(deal.close_date)}
           </Fact>
           {deal.stage === "lost" && deal.lost_from_stage ? (
@@ -66,7 +75,10 @@ export function DealPage() {
             {deal.organization ? (
               <ul className="linked-list">
                 <li>
-                  <Link className="record-link" to={`/organizations/${deal.organization.id}`}>
+                  <Link
+                    className="record-link"
+                    to={`/organizations/${deal.organization.id}`}
+                  >
                     {deal.organization.name}
                   </Link>
                 </li>
@@ -74,7 +86,11 @@ export function DealPage() {
             ) : (
               <p className="empty-line">
                 No organization. Its organization was deleted;{" "}
-                <button type="button" className="link-button" onClick={() => setEditing(true)}>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setEditing(true)}
+                >
                   choose another
                 </button>
                 .
@@ -86,7 +102,10 @@ export function DealPage() {
             {deal.contact ? (
               <ul className="linked-list">
                 <li>
-                  <Link className="record-link" to={`/contacts/${deal.contact.id}`}>
+                  <Link
+                    className="record-link"
+                    to={`/contacts/${deal.contact.id}`}
+                  >
                     {deal.contact.name}
                   </Link>
                 </li>
@@ -103,11 +122,19 @@ export function DealPage() {
               <h2 id="deal-timeline">Timeline</h2>
               <p className="note">Activities and stage changes, newest first</p>
             </div>
-            <button type="button" className="btn primary small" onClick={() => setLogging(true)}>
+            <button
+              type="button"
+              className="btn primary small"
+              onClick={() => setLogging(true)}
+            >
               <Plus size={14} aria-hidden /> Log activity
             </button>
           </div>
-          <Timeline items={deal.timeline} hide="deal" empty="Nothing logged yet. Log a call, email or note." />
+          <Timeline
+            items={deal.timeline}
+            hide="deal"
+            empty="Nothing logged yet. Log a call, email or note."
+          />
         </section>
       </div>
 

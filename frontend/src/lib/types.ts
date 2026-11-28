@@ -1,6 +1,7 @@
 // Types matching the backend's JSON responses.
 
-export type Stage = "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+export type Stage =
+  "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
 export type ContactStatus = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email" | "system";
 export type FollowUpState = "overdue" | "today" | "upcoming" | "later" | "done";
@@ -129,7 +130,13 @@ export interface Dashboard {
     deals_won_last_month: number;
   };
   months: { month: string; revenue: number; deals: number }[];
-  pipeline: { stage: Stage; count: number; value: number; expected: number; probability: number }[];
+  pipeline: {
+    stage: Stage;
+    count: number;
+    value: number;
+    expected: number;
+    probability: number;
+  }[];
   funnel: { stage: Stage; value: number }[];
   lost: { stage: Stage; value: number; count: number }[];
   recent: Activity[];

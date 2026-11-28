@@ -23,37 +23,85 @@ def big_client(tmp_path_factory):
     engine, _ = db_engine.open_database(tmp_path_factory.mktemp("speed") / "big.db")
     moment = datetime.combine(TODAY, datetime.min.time())
     with engine.begin() as conn:
-        conn.execute(insert(organizations), [
-            {"id": i, "name": f"Company {i:04d}", "website": f"company{i}.com", "industry": f"Industry {i % 12}",
-             "created_at": moment, "updated_at": moment} for i in range(1, 1001)
-        ])
-        conn.execute(insert(contacts), [
-            {"id": i, "name": f"Person {i:05d}", "email": f"person{i}@company.com", "phone": f"555-{i:05d}",
-             "job_title": "Manager", "organization_id": rng.randint(1, 1000) if i % 10 else None,
-             "status": rng.choice(["lead", "qualified", "customer"]), "created_at": moment, "updated_at": moment}
-            for i in range(1, 5001)
-        ])
+        conn.execute(
+            insert(organizations),
+            [
+                {
+                    "id": i,
+                    "name": f"Company {i:04d}",
+                    "website": f"company{i}.com",
+                    "industry": f"Industry {i % 12}",
+                    "created_at": moment,
+                    "updated_at": moment,
+                }
+                for i in range(1, 1001)
+            ],
+        )
+        conn.execute(
+            insert(contacts),
+            [
+                {
+                    "id": i,
+                    "name": f"Person {i:05d}",
+                    "email": f"person{i}@company.com",
+                    "phone": f"555-{i:05d}",
+                    "job_title": "Manager",
+                    "organization_id": rng.randint(1, 1000) if i % 10 else None,
+                    "status": rng.choice(["lead", "qualified", "customer"]),
+                    "created_at": moment,
+                    "updated_at": moment,
+                }
+                for i in range(1, 5001)
+            ],
+        )
         deal_rows = []
         for i in range(1, 2001):
             stage = rng.choice(STAGES)
             close = TODAY + timedelta(days=rng.randint(-300, 120))
-            deal_rows.append({
-                "id": i, "name": f"Deal {i:04d}", "organization_id": rng.randint(1, 1000),
-                "contact_id": rng.randint(1, 5000), "stage": stage, "value_cents": rng.randint(1, 900) * 10000,
-                "probability": PROBABILITY[stage], "close_date": close, "position": i * 1000,
-                "furthest_stage": "won" if stage == "won" else "new" if stage == "lost" else stage,
-                "lost_from_stage": "new" if stage == "lost" else None,
-                "closed_at": datetime.combine(close, datetime.min.time()) if stage in ("won", "lost") else None,
-                "created_at": moment - timedelta(days=rng.randint(0, 400)), "updated_at": moment,
-            })
+            deal_rows.append(
+                {
+                    "id": i,
+                    "name": f"Deal {i:04d}",
+                    "organization_id": rng.randint(1, 1000),
+                    "contact_id": rng.randint(1, 5000),
+                    "stage": stage,
+                    "value_cents": rng.randint(1, 900) * 10000,
+                    "probability": PROBABILITY[stage],
+                    "close_date": close,
+                    "position": i * 1000,
+                    "furthest_stage": "won"
+                    if stage == "won"
+                    else "new"
+                    if stage == "lost"
+                    else stage,
+                    "lost_from_stage": "new" if stage == "lost" else None,
+                    "closed_at": datetime.combine(close, datetime.min.time())
+                    if stage in ("won", "lost")
+                    else None,
+                    "created_at": moment - timedelta(days=rng.randint(0, 400)),
+                    "updated_at": moment,
+                }
+            )
         conn.execute(insert(deals), deal_rows)
-        conn.execute(insert(activities), [
-            {"type": "note", "description": f"Note {i}", "occurred_at": moment - timedelta(hours=i),
-             "contact_id": rng.randint(1, 5000), "deal_id": rng.randint(1, 2000) if i % 2 else None,
-             "follow_up_date": TODAY + timedelta(days=rng.randint(-10, 20)) if i % 7 == 0 else None,
-             "follow_up_done": False, "created_at": moment, "updated_at": moment}
-            for i in range(1, 10001)
-        ])
+        conn.execute(
+            insert(activities),
+            [
+                {
+                    "type": "note",
+                    "description": f"Note {i}",
+                    "occurred_at": moment - timedelta(hours=i),
+                    "contact_id": rng.randint(1, 5000),
+                    "deal_id": rng.randint(1, 2000) if i % 2 else None,
+                    "follow_up_date": TODAY + timedelta(days=rng.randint(-10, 20))
+                    if i % 7 == 0
+                    else None,
+                    "follow_up_done": False,
+                    "created_at": moment,
+                    "updated_at": moment,
+                }
+                for i in range(1, 10001)
+            ],
+        )
     db_engine.set_engine(engine)
     with TestClient(create_app()) as client:
         yield client

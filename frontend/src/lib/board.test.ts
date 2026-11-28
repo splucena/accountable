@@ -3,7 +3,13 @@ import { moveCard, openShares, placementAt, undoMove } from "./board";
 import { rebaseLists } from "../features/pipeline/Board";
 import type { Deal, Pipeline, PipelineColumn, Stage } from "./types";
 
-function card(id: number, stage: Stage, value: number, probability: number, extra: Partial<Deal> = {}): Deal {
+function card(
+  id: number,
+  stage: Stage,
+  value: number,
+  probability: number,
+  extra: Partial<Deal> = {},
+): Deal {
   return {
     id,
     name: `Deal ${id}`,
@@ -24,7 +30,11 @@ function card(id: number, stage: Stage, value: number, probability: number, extr
   };
 }
 
-function column(stage: Stage, cards: Deal[], hidden = { count: 0, value: 0, expected: 0 }): PipelineColumn {
+function column(
+  stage: Stage,
+  cards: Deal[],
+  hidden = { count: 0, value: 0, expected: 0 },
+): PipelineColumn {
   return {
     stage,
     label: stage,
@@ -38,20 +48,35 @@ function column(stage: Stage, cards: Deal[], hidden = { count: 0, value: 0, expe
 
 function board(): Pipeline {
   const columns = [
-    column("new", [card(1, "new", 10_000, 10), card(2, "new", 5_000, 10, { is_late: true })]),
+    column("new", [
+      card(1, "new", 10_000, 10),
+      card(2, "new", 5_000, 10, { is_late: true }),
+    ]),
     column("qualified", [card(3, "qualified", 20_000, 40)]),
     column("proposal", []),
     column("negotiation", [card(4, "negotiation", 40_000, 75)]),
     // Won shows one card but counts 60, as when it's limited to 50.
-    column("won", [card(5, "won", 7_000, 100)], { count: 59, value: 593_000, expected: 593_000 }),
+    column("won", [card(5, "won", 7_000, 100)], {
+      count: 59,
+      value: 593_000,
+      expected: 593_000,
+    }),
     column("lost", [card(6, "lost", 3_333.33, 0)]),
   ];
-  return { columns, open: { count: 4, value: 75_000, expected: 39_500, late_count: 1 } };
+  return {
+    columns,
+    open: { count: 4, value: 75_000, expected: 39_500, late_count: 1 },
+  };
 }
 
-const col = (b: Pipeline, stage: Stage) => b.columns.find((c) => c.stage === stage)!;
+const col = (b: Pipeline, stage: Stage) =>
+  b.columns.find((c) => c.stage === stage)!;
 const ids = (b: Pipeline, stage: Stage) => col(b, stage).cards.map((c) => c.id);
-const totals = (c: PipelineColumn) => ({ count: c.count, value: c.value, expected: c.expected });
+const totals = (c: PipelineColumn) => ({
+  count: c.count,
+  value: c.value,
+  expected: c.expected,
+});
 
 describe("moving between columns", () => {
   test("the card takes the new stage's probability and moves its totals", () => {
@@ -62,9 +87,22 @@ describe("moving between columns", () => {
     expect(moved.stage).toBe("proposal");
     expect(moved.probability).toBe(50);
     expect(moved.expected).toBe(5000);
-    expect(totals(col(next, "new"))).toEqual({ count: 1, value: 5000, expected: 500 });
-    expect(totals(col(next, "proposal"))).toEqual({ count: 1, value: 10000, expected: 5000 });
-    expect(next.open).toEqual({ count: 4, value: 75_000, expected: 43_500, late_count: 1 });
+    expect(totals(col(next, "new"))).toEqual({
+      count: 1,
+      value: 5000,
+      expected: 500,
+    });
+    expect(totals(col(next, "proposal"))).toEqual({
+      count: 1,
+      value: 10000,
+      expected: 5000,
+    });
+    expect(next.open).toEqual({
+      count: 4,
+      value: 75_000,
+      expected: 43_500,
+      late_count: 1,
+    });
   });
 
   test("dropping at a position inserts it there", () => {
@@ -76,8 +114,17 @@ describe("moving between columns", () => {
   test("to Won: counted in Won, out of the open totals, and no longer late", () => {
     const next = moveCard(board(), 2, "won", 0);
     expect(ids(next, "won")).toEqual([2, 5]);
-    expect(totals(col(next, "won"))).toEqual({ count: 61, value: 605_000, expected: 605_000 });
-    expect(next.open).toEqual({ count: 3, value: 70_000, expected: 39_000, late_count: 0 });
+    expect(totals(col(next, "won"))).toEqual({
+      count: 61,
+      value: 605_000,
+      expected: 605_000,
+    });
+    expect(next.open).toEqual({
+      count: 3,
+      value: 70_000,
+      expected: 39_000,
+      late_count: 0,
+    });
     expect(col(next, "won").cards[0].is_late).toBe(false);
   });
 
@@ -118,11 +165,27 @@ describe("moving within a column", () => {
 
 test("the cards either side of the drop, for the move request", () => {
   const next = moveCard(board(), 4, "new", 1);
-  expect(placementAt(next, 4, "new")).toEqual({ stage: "new", before_id: 1, after_id: 2 });
-  expect(placementAt(next, 1, "new")).toEqual({ stage: "new", before_id: null, after_id: 4 });
-  expect(placementAt(next, 2, "new")).toEqual({ stage: "new", before_id: 4, after_id: null });
+  expect(placementAt(next, 4, "new")).toEqual({
+    stage: "new",
+    before_id: 1,
+    after_id: 2,
+  });
+  expect(placementAt(next, 1, "new")).toEqual({
+    stage: "new",
+    before_id: null,
+    after_id: 4,
+  });
+  expect(placementAt(next, 2, "new")).toEqual({
+    stage: "new",
+    before_id: 4,
+    after_id: null,
+  });
   const alone = moveCard(board(), 1, "proposal", 0);
-  expect(placementAt(alone, 1, "proposal")).toEqual({ stage: "proposal", before_id: null, after_id: null });
+  expect(placementAt(alone, 1, "proposal")).toEqual({
+    stage: "proposal",
+    before_id: null,
+    after_id: null,
+  });
 });
 
 test("each open stage's share of the open value", () => {
@@ -145,18 +208,39 @@ describe("undoing a failed move", () => {
     expect(ids(undone, "proposal")).toEqual([]);
     expect(ids(undone, "negotiation")).toEqual([1, 4]);
     expect(col(undone, "qualified").cards[0].probability).toBe(40);
-    expect(totals(col(undone, "qualified"))).toEqual(totals(col(start, "qualified")));
+    expect(totals(col(undone, "qualified"))).toEqual(
+      totals(col(start, "qualified")),
+    );
     expect(undone.open.value).toBe(start.open.value);
   });
 });
 
 describe("a refresh during a drag", () => {
   test("the order follows the new data and the dragged card keeps its place", () => {
-    const dragging = { new: [2], qualified: [3, 1], proposal: [], negotiation: [4], won: [5], lost: [6] };
+    const dragging = {
+      new: [2],
+      qualified: [3, 1],
+      proposal: [],
+      negotiation: [4],
+      won: [5],
+      lost: [6],
+    };
     // Meanwhile deal 4 moved to Proposal and a new deal 7 arrived in Qualified.
-    const fresh = { new: [1, 2], qualified: [7, 3], proposal: [4], negotiation: [], won: [5], lost: [6] };
+    const fresh = {
+      new: [1, 2],
+      qualified: [7, 3],
+      proposal: [4],
+      negotiation: [],
+      won: [5],
+      lost: [6],
+    };
     expect(rebaseLists(fresh, dragging, 1)).toEqual({
-      new: [2], qualified: [7, 3, 1], proposal: [4], negotiation: [], won: [5], lost: [6],
+      new: [2],
+      qualified: [7, 3, 1],
+      proposal: [4],
+      negotiation: [],
+      won: [5],
+      lost: [6],
     });
   });
 });

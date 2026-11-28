@@ -15,7 +15,11 @@ import type { Dashboard } from "../lib/types";
 export function DashboardPage() {
   const [adding, setAdding] = useState(false);
   // Always fresh when opened, so a won deal or a new follow-up shows straight away (R45).
-  const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: () => api.get<Dashboard>("/dashboard"), staleTime: 0 });
+  const dashboard = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<Dashboard>("/dashboard"),
+    staleTime: 0,
+  });
   const data = dashboard.data;
 
   return (
@@ -23,7 +27,11 @@ export function DashboardPage() {
       <PageHeader
         title="Dashboard"
         actions={
-          <button type="button" className="btn primary" onClick={() => setAdding(true)}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setAdding(true)}
+          >
             <Plus size={16} aria-hidden /> Add deal
           </button>
         }
@@ -32,11 +40,17 @@ export function DashboardPage() {
         <>
           <HeroPanel data={data} />
           <PipelineByStage data={data} />
-          <div className="dash-row funnel-row" style={{ gridTemplateColumns: "1.25fr 1fr" }}>
+          <div
+            className="dash-row funnel-row"
+            style={{ gridTemplateColumns: "1.25fr 1fr" }}
+          >
             <Funnel data={data} />
             <DealsWonChart months={data.months} />
           </div>
-          <div className="dash-row follow-row" style={{ gridTemplateColumns: "1.6fr 1fr" }}>
+          <div
+            className="dash-row follow-row"
+            style={{ gridTemplateColumns: "1.6fr 1fr" }}
+          >
             <FollowUpLanes followUps={data.follow_ups} today={data.today} />
             <ActivityTimeline items={data.recent} today={data.today} />
           </div>

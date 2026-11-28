@@ -3,7 +3,9 @@ import { money, moneyShort } from "../lib/format";
 import type { ContactStatus, Stage } from "../lib/types";
 
 export function StageChip({ stage }: { stage: Stage }) {
-  return <span className={`chip stage-${stage}`}>{stageInfo(stage).label}</span>;
+  return (
+    <span className={`chip stage-${stage}`}>{stageInfo(stage).label}</span>
+  );
 }
 
 export function StatusChip({ status }: { status: ContactStatus }) {
@@ -16,5 +18,7 @@ export function LateChip() {
 }
 
 export function Money({ value, short }: { value: number; short?: boolean }) {
-  return <span className="mono">{short ? moneyShort(value) : money(value)}</span>;
+  return (
+    <span className="mono">{short ? moneyShort(value) : money(value)}</span>
+  );
 }

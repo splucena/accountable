@@ -25,7 +25,8 @@ export function ContactPage() {
   const [addingDeal, setAddingDeal] = useState(false);
 
   const contact = record.data;
-  if (!contact) return <PageState loading={record.isLoading} error={record.error} />;
+  if (!contact)
+    return <PageState loading={record.isLoading} error={record.error} />;
   const self = { id: contact.id, name: contact.name };
 
   return (
@@ -42,14 +43,23 @@ export function ContactPage() {
           <Fact label="Job title">{contact.job_title || "Not set"}</Fact>
           <Fact label="Organization">
             {contact.organization ? (
-              <Link className="record-link" to={`/organizations/${contact.organization.id}`}>
+              <Link
+                className="record-link"
+                to={`/organizations/${contact.organization.id}`}
+              >
                 {contact.organization.name}
               </Link>
             ) : (
               "No organization"
             )}
           </Fact>
-          <Fact label="Email">{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "Not set"}</Fact>
+          <Fact label="Email">
+            {contact.email ? (
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            ) : (
+              "Not set"
+            )}
+          </Fact>
           <Fact label="Phone" mono>
             {contact.phone || "Not set"}
           </Fact>
@@ -63,13 +73,18 @@ export function ContactPage() {
             {contact.organization ? (
               <ul className="linked-list">
                 <li>
-                  <Link className="record-link" to={`/organizations/${contact.organization.id}`}>
+                  <Link
+                    className="record-link"
+                    to={`/organizations/${contact.organization.id}`}
+                  >
                     {contact.organization.name}
                   </Link>
                 </li>
               </ul>
             ) : (
-              <p className="empty-line">{contact.name} isn't linked to an organization.</p>
+              <p className="empty-line">
+                {contact.name} isn't linked to an organization.
+              </p>
             )}
           </section>
           <section className="panel" aria-labelledby="contact-deals">
@@ -78,7 +93,11 @@ export function ContactPage() {
                 <h2 id="contact-deals">Deals</h2>
                 <p className="note">Where {contact.name} is the main contact</p>
               </div>
-              <button type="button" className="btn secondary small" onClick={() => setAddingDeal(true)}>
+              <button
+                type="button"
+                className="btn secondary small"
+                onClick={() => setAddingDeal(true)}
+              >
                 <Plus size={14} aria-hidden /> Add deal
               </button>
             </div>
@@ -91,7 +110,9 @@ export function ContactPage() {
                         {d.name}
                       </Link>
                       <div className="sub">
-                        {d.organization?.name ?? "No organization"} · {isOpen(d.stage) ? "Closes" : "Closed"} {day(d.close_date)}
+                        {d.organization?.name ?? "No organization"} ·{" "}
+                        {isOpen(d.stage) ? "Closes" : "Closed"}{" "}
+                        {day(d.close_date)}
                       </div>
                     </div>
                     <div className="right">
@@ -103,7 +124,9 @@ export function ContactPage() {
                 ))}
               </ul>
             ) : (
-              <p className="empty-line">{contact.name} isn't the main contact on any deals.</p>
+              <p className="empty-line">
+                {contact.name} isn't the main contact on any deals.
+              </p>
             )}
           </section>
         </div>
@@ -112,19 +135,34 @@ export function ContactPage() {
           <div className="head-line">
             <div>
               <h2 id="contact-timeline">Timeline</h2>
-              <p className="note">Everything that has happened with {contact.name}, newest first</p>
+              <p className="note">
+                Everything that has happened with {contact.name}, newest first
+              </p>
             </div>
-            <button type="button" className="btn primary small" onClick={() => setLogging(true)}>
+            <button
+              type="button"
+              className="btn primary small"
+              onClick={() => setLogging(true)}
+            >
               <Plus size={14} aria-hidden /> Log activity
             </button>
           </div>
-          <Timeline items={contact.timeline} hide="contact" empty="Nothing logged yet. Log a call, email or note." />
+          <Timeline
+            items={contact.timeline}
+            hide="contact"
+            empty="Nothing logged yet. Log a call, email or note."
+          />
         </section>
       </div>
 
       <ContactForm open={editing} onOpenChange={setEditing} contact={contact} />
       <ActivityForm open={logging} onOpenChange={setLogging} contact={self} />
-      <DealForm open={addingDeal} onOpenChange={setAddingDeal} organization={contact.organization} contact={self} />
+      <DealForm
+        open={addingDeal}
+        onOpenChange={setAddingDeal}
+        organization={contact.organization}
+        contact={self}
+      />
       <ConfirmDelete
         kind="contact"
         id={contact.id}

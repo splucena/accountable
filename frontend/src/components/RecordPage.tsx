@@ -13,7 +13,15 @@ interface HeaderProps {
 }
 
 /** The record page's header panel: name, key details, Edit and Delete. */
-export function RecordHeader({ back, title, badges, onEdit, onDelete, noun, children }: HeaderProps) {
+export function RecordHeader({
+  back,
+  title,
+  badges,
+  onEdit,
+  onDelete,
+  noun,
+  children,
+}: HeaderProps) {
   return (
     <>
       <Link to={back.to} className="crumb">
@@ -31,7 +39,12 @@ export function RecordHeader({ back, title, badges, onEdit, onDelete, noun, chil
             <button type="button" className="btn secondary" onClick={onEdit}>
               <Pencil size={15} aria-hidden /> Edit {noun}
             </button>
-            <button type="button" className="btn secondary" onClick={onDelete} aria-label={`Delete ${noun}`}>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={onDelete}
+              aria-label={`Delete ${noun}`}
+            >
               <Trash2 size={15} aria-hidden /> Delete
             </button>
           </div>
@@ -42,22 +55,42 @@ export function RecordHeader({ back, title, badges, onEdit, onDelete, noun, chil
   );
 }
 
-export function Fact({ label, children, mono, late }: { label: string; children: ReactNode; mono?: boolean; late?: boolean }) {
+export function Fact({
+  label,
+  children,
+  mono,
+  late,
+}: {
+  label: string;
+  children: ReactNode;
+  mono?: boolean;
+  late?: boolean;
+}) {
   return (
     <div className="fact">
       <div className="l">{label}</div>
-      <div className={`v${mono ? " mono" : ""}${late ? " late" : ""}`}>{children}</div>
+      <div className={`v${mono ? " mono" : ""}${late ? " late" : ""}`}>
+        {children}
+      </div>
     </div>
   );
 }
 
-export function PageState({ loading, error }: { loading: boolean; error: unknown }) {
+export function PageState({
+  loading,
+  error,
+}: {
+  loading: boolean;
+  error: unknown;
+}) {
   if (loading) return <p className="muted">Loading…</p>;
   if (error)
     return (
       <section className="panel">
         <h2>That record isn't here</h2>
-        <p className="note">It may have been deleted. Go back to the list to find another.</p>
+        <p className="note">
+          It may have been deleted. Go back to the list to find another.
+        </p>
       </section>
     );
   return null;

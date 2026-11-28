@@ -15,17 +15,68 @@ export interface StageInfo {
 }
 
 export const STAGES: StageInfo[] = [
-  { key: "new", label: "New", probability: 10, color: "#06D6A0", fill: "#06D6A0", ink: "#073B4C", open: true },
-  { key: "qualified", label: "Qualified", probability: 25, color: "#FFC145", fill: "#FFC145", ink: "#073B4C", open: true },
-  { key: "proposal", label: "Proposal", probability: 50, color: "#F78C6B", fill: "#F78C6B", ink: "#073B4C", open: true },
-  { key: "negotiation", label: "Negotiation", probability: 75, color: "#118AB2", fill: "#0B6A8A", ink: "#FFFFFF", open: true },
-  { key: "won", label: "Won", probability: 100, color: "#073B4C", fill: "#073B4C", ink: "#CDD8DB", open: false },
-  { key: "lost", label: "Lost", probability: 0, color: "#9FB0B5", fill: "#9FB0B5", ink: "#073B4C", open: false },
+  {
+    key: "new",
+    label: "New",
+    probability: 10,
+    color: "#06D6A0",
+    fill: "#06D6A0",
+    ink: "#073B4C",
+    open: true,
+  },
+  {
+    key: "qualified",
+    label: "Qualified",
+    probability: 25,
+    color: "#FFC145",
+    fill: "#FFC145",
+    ink: "#073B4C",
+    open: true,
+  },
+  {
+    key: "proposal",
+    label: "Proposal",
+    probability: 50,
+    color: "#F78C6B",
+    fill: "#F78C6B",
+    ink: "#073B4C",
+    open: true,
+  },
+  {
+    key: "negotiation",
+    label: "Negotiation",
+    probability: 75,
+    color: "#118AB2",
+    fill: "#0B6A8A",
+    ink: "#FFFFFF",
+    open: true,
+  },
+  {
+    key: "won",
+    label: "Won",
+    probability: 100,
+    color: "#073B4C",
+    fill: "#073B4C",
+    ink: "#CDD8DB",
+    open: false,
+  },
+  {
+    key: "lost",
+    label: "Lost",
+    probability: 0,
+    color: "#9FB0B5",
+    fill: "#9FB0B5",
+    ink: "#073B4C",
+    open: false,
+  },
 ];
 
 export const OPEN_STAGES = STAGES.filter((s) => s.open);
 
-const BY_KEY = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<Stage, StageInfo>;
+const BY_KEY = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<
+  Stage,
+  StageInfo
+>;
 
 export function stage(key: Stage): StageInfo {
   return BY_KEY[key];

@@ -14,6 +14,9 @@ dependencies = [
 dev = [
     "pytest>=8.3",
     "httpx>=0.27",
+    "ruff>=0.17.6",
+    "ty>=0.0.112",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.uv]
@@ -23,3 +26,26 @@ package = false
 testpaths = ["backend/tests"]
 pythonpath = ["."]
 addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+src = ["."]
+include = ["backend/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.src]
+include = ["backend"]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

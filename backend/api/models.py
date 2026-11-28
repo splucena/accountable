@@ -37,7 +37,10 @@ MESSAGES = {
 }
 
 EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
-WEBSITE = re.compile(r"^(https?://)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(/\S*)?$", re.IGNORECASE)
+WEBSITE = re.compile(
+    r"^(https?://)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(/\S*)?$",
+    re.IGNORECASE,
+)
 
 
 class ValidationFailed(Exception):
@@ -92,7 +95,9 @@ class ContactIn(_Model):
             errors["email"] = MESSAGES["email"]
         if self.status not in CONTACT_STATUSES:
             errors["status"] = MESSAGES["status"]
-        if self.organization_id is not None and not organizations.exists(conn, self.organization_id):
+        if self.organization_id is not None and not organizations.exists(
+            conn, self.organization_id
+        ):
             errors["organization_id"] = MESSAGES["organization_id"]
         _raise(errors)
         return self.model_dump()
@@ -111,7 +116,9 @@ class DealIn(_Model):
         errors = {}
         if not self.name:
             errors["name"] = MESSAGES["name"]
-        if self.organization_id is None or not organizations.exists(conn, self.organization_id):
+        if self.organization_id is None or not organizations.exists(
+            conn, self.organization_id
+        ):
             errors["organization_id"] = MESSAGES["organization_id"]
         if self.contact_id is not None and not contacts.exists(conn, self.contact_id):
             errors["contact_id"] = MESSAGES["contact_id"]
@@ -124,6 +131,7 @@ class DealIn(_Model):
         if self.close_date is None:
             errors["close_date"] = MESSAGES["close_date"]
         _raise(errors)
+        assert self.value is not None  # checked above
         return {
             "name": self.name,
             "organization_id": self.organization_id,
@@ -165,6 +173,7 @@ class ActivityIn(_Model):
         if self.deal_id is not None and not deals.exists(conn, self.deal_id):
             errors["deal_id"] = MESSAGES["deal_id"]
         _raise(errors)
+        assert self.occurred_at is not None  # checked above
         values = self.model_dump()
         # Store local wall-clock time; drop any offset the browser sent.
         values["occurred_at"] = self.occurred_at.replace(tzinfo=None, microsecond=0)
@@ -199,7 +208,9 @@ def organization_out(row: dict) -> dict:
         "website": row.get("website"),
         "industry": row.get("industry"),
         "notes": row.get("notes"),
-        **({"contacts_count": row["contacts_count"]} if "contacts_count" in row else {}),
+        **(
+            {"contacts_count": row["contacts_count"]} if "contacts_count" in row else {}
+        ),
         **({"deals_count": row["deals_count"]} if "deals_count" in row else {}),
     }
 
@@ -222,11 +233,15 @@ def deal_out(row: dict, today: date) -> dict:
         "name": row["name"],
         "organization": _ref(row["organization_id"], row["organization_name"]),
         "contact": _ref(row["contact_id"], row["contact_name"]),
-        "contact_initials": initials(row["contact_name"]) if row["contact_id"] else None,
+        "contact_initials": initials(row["contact_name"])
+        if row["contact_id"]
+        else None,
         "stage": row["stage"],
         "value": money.to_dollars(row["value_cents"]),
         "probability": row["probability"],
-        "expected": money.to_dollars(money.expected_cents(row["value_cents"], row["probability"])),
+        "expected": money.to_dollars(
+            money.expected_cents(row["value_cents"], row["probability"])
+        ),
         "close_date": row["close_date"],
         "is_late": is_late(row["stage"], row["close_date"], today),
         "furthest_stage": row["furthest_stage"],
@@ -246,6 +261,8 @@ def activity_out(row: dict, today: date) -> dict:
         "deal": _ref(row["deal_id"], row["deal_name"]),
         "follow_up_date": row["follow_up_date"],
         "follow_up_done": bool(row["follow_up_done"]),
-        "follow_up_state": follow_up_state(row["follow_up_date"], bool(row["follow_up_done"]), today),
+        "follow_up_state": follow_up_state(
+            row["follow_up_date"], bool(row["follow_up_done"]), today
+        ),
         "editable": row["type"] != "system",
     }

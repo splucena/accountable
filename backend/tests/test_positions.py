@@ -24,7 +24,7 @@ def board(make):
     a = make.deal("A", "new", org_id=org)
     y = make.deal("Y", "qualified", org_id=org)
     x = make.deal("X", "qualified", org_id=org)
-    return dict(a=a, b=b, c=c, x=x, y=y)
+    return {"a": a, "b": b, "c": c, "x": x, "y": y}
 
 
 def test_position_between():
@@ -45,10 +45,18 @@ def test_new_deals_go_to_the_top(make, board):
 def test_drop_at_top_middle_and_bottom_of_another_column(make, board):
     move(make, board["a"], "qualified", after_id=board["x"])  # top
     assert column(make, "qualified") == [board["a"], board["x"], board["y"]]
-    move(make, board["b"], "qualified", before_id=board["x"], after_id=board["y"])  # middle
+    move(
+        make, board["b"], "qualified", before_id=board["x"], after_id=board["y"]
+    )  # middle
     assert column(make, "qualified") == [board["a"], board["x"], board["b"], board["y"]]
     move(make, board["c"], "qualified", before_id=board["y"])  # bottom
-    assert column(make, "qualified") == [board["a"], board["x"], board["b"], board["y"], board["c"]]
+    assert column(make, "qualified") == [
+        board["a"],
+        board["x"],
+        board["b"],
+        board["y"],
+        board["c"],
+    ]
     assert column(make, "new") == []
 
 

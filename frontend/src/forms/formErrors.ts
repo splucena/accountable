@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ApiError, errorMessage } from "../lib/api";
 
@@ -13,7 +13,11 @@ const FIELD_NAMES: Record<string, string> = {
  * Show the backend's messages beside their fields. Returns a message for the
  * top of the form when the error isn't about a field.
  */
-export function applyServerErrors<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>, fields: string[]): string | null {
+export function applyServerErrors<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fields: string[],
+): string | null {
   if (error instanceof ApiError && Object.keys(error.fieldErrors).length) {
     let shown = false;
     for (const [field, message] of Object.entries(error.fieldErrors)) {
@@ -30,11 +34,16 @@ export function applyServerErrors<T extends FieldValues>(error: unknown, setErro
 }
 
 /** Empty text becomes null for the API. */
-export const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
+export const orNull = (value: string) =>
+  value.trim() === "" ? null : value.trim();
 
 /** Enter in a text area submits the form; Shift+Enter starts a new line (R24). */
 export function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.nativeEvent.isComposing
+  ) {
     event.preventDefault();
     event.currentTarget.form?.requestSubmit();
   }
@@ -42,9 +51,8 @@ export function submitOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
 
 /** Run `onOpen` each time a dialog opens, and not again while it stays open. */
 export function useOnOpen(open: boolean, onOpen: () => void) {
-  const latest = useRef(onOpen);
-  latest.current = onOpen;
+  const runOnOpen = useEffectEvent(onOpen);
   useEffect(() => {
-    if (open) latest.current();
+    if (open) runOnOpen();
   }, [open]);
 }

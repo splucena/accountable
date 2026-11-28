@@ -19,7 +19,9 @@ def _read(conn, deal_id: int, with_timeline: bool = True) -> dict:
     today = clock.today()
     result = deal_out(deal, today)
     if with_timeline:
-        result["timeline"] = [activity_out(a, today) for a in activities.timeline(conn, deal_id=deal_id)]
+        result["timeline"] = [
+            activity_out(a, today) for a in activities.timeline(conn, deal_id=deal_id)
+        ]
     return result
 
 
@@ -27,7 +29,9 @@ def _read(conn, deal_id: int, with_timeline: bool = True) -> dict:
 def list_deals(conn: Conn, params: Params, stage: str = "", late: str = "") -> dict:
     late_filter = {"true": True, "false": False}.get(late)
     today = clock.today()
-    result = deals.list_deals(conn, params, today, stage if stage in STAGES else None, late_filter)
+    result = deals.list_deals(
+        conn, params, today, stage if stage in STAGES else None, late_filter
+    )
     result["items"] = [deal_out(row, today) for row in result["items"]]
     return result
 
@@ -61,7 +65,9 @@ def move_deal(conn: Conn, deal_id: int, body: MoveIn) -> dict:
     try:
         deal_service.move_deal(conn, deal_id, body.stage, body.before_id, body.after_id)
     except PlacementError as error:
-        raise HTTPException(status_code=409, detail="The board changed. Refresh and try again.") from error
+        raise HTTPException(
+            status_code=409, detail="The board changed. Refresh and try again."
+        ) from error
     return _read(conn, deal_id, with_timeline=False)
 
 

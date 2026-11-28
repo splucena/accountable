@@ -51,9 +51,18 @@ class Factory:
 
     def contact(self, name="Priya Raman", status="lead", **values) -> int:
         with self.engine.begin() as conn:
-            return contacts.insert_contact(conn, {"name": name, "status": status, **values})
+            return contacts.insert_contact(
+                conn, {"name": name, "status": status, **values}
+            )
 
-    def deal(self, name="Fleet tracking pilot", stage="new", value=10_000, org_id=None, **values) -> int:
+    def deal(
+        self,
+        name="Fleet tracking pilot",
+        stage="new",
+        value=10_000,
+        org_id=None,
+        **values,
+    ) -> int:
         if org_id is None:
             org_id = self.org()
         with self.engine.begin() as conn:
@@ -69,14 +78,18 @@ class Factory:
                 },
             )
 
-    def activity(self, description="Called about pricing", kind="call", **values) -> int:
+    def activity(
+        self, description="Called about pricing", kind="call", **values
+    ) -> int:
         with self.engine.begin() as conn:
             return activities.insert_activity(
                 conn,
                 {
                     "type": kind,
                     "description": description,
-                    "occurred_at": values.pop("occurred_at", datetime(2026, 11, 17, 10, 0)),
+                    "occurred_at": values.pop(
+                        "occurred_at", datetime(2026, 11, 17, 10, 0)
+                    ),
                     **values,
                 },
             )
@@ -95,7 +108,9 @@ class Factory:
 
     def activities(self) -> list[dict]:
         with self.engine.connect() as conn:
-            rows = conn.execute(select(activities_table).order_by(activities_table.c.id)).mappings()
+            rows = conn.execute(
+                select(activities_table).order_by(activities_table.c.id)
+            ).mappings()
             return [dict(r) for r in rows]
 
     def timeline(self, *, contact_id=None, deal_id=None) -> list[dict]:

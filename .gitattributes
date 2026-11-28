@@ -1,0 +1,2 @@
+# LF everywhere, so Prettier and ruff format see the same files on Windows, Mac and Linux
+* text=auto eol=lf

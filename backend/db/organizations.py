@@ -3,23 +3,32 @@
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend.db.common import ListParams, matches_any, paged, stamps
-from backend.db.schema import contacts, deals, organizations as o
+from backend.db.schema import contacts, deals
+from backend.db.schema import organizations as o
 
 FIELDS = ("name", "website", "industry", "notes")
 
 
 def _contacts_count():
-    return select(func.count()).where(contacts.c.organization_id == o.c.id).scalar_subquery()
+    return (
+        select(func.count())
+        .where(contacts.c.organization_id == o.c.id)
+        .scalar_subquery()
+    )
 
 
 def _deals_count():
-    return select(func.count()).where(deals.c.organization_id == o.c.id).scalar_subquery()
+    return (
+        select(func.count()).where(deals.c.organization_id == o.c.id).scalar_subquery()
+    )
 
 
 def list_organizations(conn: Connection, params: ListParams) -> dict:
     contacts_count = _contacts_count().label("contacts_count")
     deals_count = _deals_count().label("deals_count")
-    query = select(o.c.id, o.c.name, o.c.website, o.c.industry, contacts_count, deals_count)
+    query = select(
+        o.c.id, o.c.name, o.c.website, o.c.industry, contacts_count, deals_count
+    )
     if params.q.strip():
         query = query.where(matches_any(params.q, o.c.name, o.c.website, o.c.industry))
     sort_columns = {
@@ -39,7 +48,8 @@ def get_organization(conn: Connection, org_id: int) -> dict | None:
 
 def insert_organization(conn: Connection, values: dict) -> int:
     data = {k: values.get(k) for k in FIELDS}
-    return conn.execute(insert(o).values(**data, **stamps())).inserted_primary_key[0]
+    query = insert(o).values(**data, **stamps()).returning(o.c.id)
+    return conn.execute(query).scalar_one()
 
 
 def update_organization(conn: Connection, org_id: int, values: dict) -> None:
@@ -57,19 +67,35 @@ def exists(conn: Connection, org_id: int) -> bool:
 
 def delete_impact(conn: Connection, org_id: int) -> dict:
     return {
-        "contacts": conn.execute(select(func.count()).where(contacts.c.organization_id == org_id)).scalar_one(),
-        "deals": conn.execute(select(func.count()).where(deals.c.organization_id == org_id)).scalar_one(),
+        "contacts": conn.execute(
+            select(func.count()).where(contacts.c.organization_id == org_id)
+        ).scalar_one(),
+        "deals": conn.execute(
+            select(func.count()).where(deals.c.organization_id == org_id)
+        ).scalar_one(),
     }
 
 
 def unlink_contacts_and_deals(conn: Connection, org_id: int) -> None:
     moment = stamps(new=False)
-    conn.execute(update(contacts).where(contacts.c.organization_id == org_id).values(organization_id=None, **moment))
-    conn.execute(update(deals).where(deals.c.organization_id == org_id).values(organization_id=None, **moment))
+    conn.execute(
+        update(contacts)
+        .where(contacts.c.organization_id == org_id)
+        .values(organization_id=None, **moment)
+    )
+    conn.execute(
+        update(deals)
+        .where(deals.c.organization_id == org_id)
+        .values(organization_id=None, **moment)
+    )
 
 
 def lookup(conn: Connection, q: str, limit: int = 20) -> list[dict]:
-    query = select(o.c.id, o.c.name, o.c.industry).order_by(func.lower(o.c.name), o.c.id).limit(limit)
+    query = (
+        select(o.c.id, o.c.name, o.c.industry)
+        .order_by(func.lower(o.c.name), o.c.id)
+        .limit(limit)
+    )
     if q.strip():
         query = query.where(matches_any(q, o.c.name))
     return [dict(r) for r in conn.execute(query).mappings()]

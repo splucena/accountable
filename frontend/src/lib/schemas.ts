@@ -18,7 +18,8 @@ export const MESSAGES = {
 } as const;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const WEBSITE = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i;
+const WEBSITE =
+  /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i;
 
 const text = z.string().trim();
 const required = (message: string) => z.string().trim().min(1, message);
@@ -38,15 +39,22 @@ export const contactSchema = z.object({
   phone: text,
   job_title: text,
   organization: ref.nullable(),
-  status: z.enum(["lead", "qualified", "customer"], { message: MESSAGES.status }),
+  status: z.enum(["lead", "qualified", "customer"], {
+    message: MESSAGES.status,
+  }),
 });
 export type ContactValues = z.infer<typeof contactSchema>;
 
 export const dealSchema = z.object({
   name: required(MESSAGES.name),
-  organization: ref.nullable().refine((v) => v !== null, MESSAGES.organization_id),
+  organization: ref
+    .nullable()
+    .refine((v) => v !== null, MESSAGES.organization_id),
   contact: ref.nullable(),
-  stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"], { message: MESSAGES.stage }),
+  stage: z.enum(
+    ["new", "qualified", "proposal", "negotiation", "won", "lost"],
+    { message: MESSAGES.stage },
+  ),
   value: z.number({ message: MESSAGES.value }).min(0, MESSAGES.value),
   probability: z
     .number({ message: MESSAGES.probability })
@@ -67,5 +75,8 @@ export const activitySchema = z
     contact: ref.nullable(),
     deal: ref.nullable(),
   })
-  .refine((v) => v.contact !== null || v.deal !== null, { message: MESSAGES.link, path: ["contact"] });
+  .refine((v) => v.contact !== null || v.deal !== null, {
+    message: MESSAGES.link,
+    path: ["contact"],
+  });
 export type ActivityValues = z.infer<typeof activitySchema>;

@@ -33,15 +33,21 @@ function Harness({ onSubmit }: { onSubmit: () => void }) {
 
 test("the first field has focus when the dialog opens (R24)", async () => {
   render(<Harness onSubmit={vi.fn()} />);
-  await userEvent.click(screen.getByRole("button", { name: "Add organization" }));
-  expect(await screen.findByRole("dialog", { name: "Add organization" })).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Add organization" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Add organization" }),
+  ).toBeInTheDocument();
   await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
 });
 
 test("Tab moves between fields and Enter submits", async () => {
   const onSubmit = vi.fn();
   render(<Harness onSubmit={onSubmit} />);
-  await userEvent.click(screen.getByRole("button", { name: "Add organization" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Add organization" }),
+  );
   await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
   await userEvent.keyboard("Saltmarsh");
   await userEvent.tab();
@@ -57,7 +63,9 @@ test("Escape closes without saving, and focus returns to the opening button", as
   await userEvent.click(opener);
   await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
   await userEvent.keyboard("Half typed{Escape}");
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+  );
   expect(onSubmit).not.toHaveBeenCalled();
   await waitFor(() => expect(opener).toHaveFocus());
 });

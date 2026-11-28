@@ -23,15 +23,21 @@ def won_by_month(conn: Connection, today: date) -> list[dict]:
     first = month_start(today, MONTHS - 1)
     after_last = month_start(today, -1)
     months = [month_start(today, back) for back in range(MONTHS - 1, -1, -1)]
-    buckets = {m: {"month": m.isoformat()[:7], "revenue_cents": 0, "deals": 0} for m in months}
+    revenue = dict.fromkeys(months, 0)
+    won = dict.fromkeys(months, 0)
     query = select(deals.c.close_date, deals.c.value_cents).where(
-        deals.c.stage == "won", deals.c.close_date >= first, deals.c.close_date < after_last
+        deals.c.stage == "won",
+        deals.c.close_date >= first,
+        deals.c.close_date < after_last,
     )
     for close_date, value_cents in conn.execute(query):
-        bucket = buckets[close_date.replace(day=1)]
-        bucket["revenue_cents"] += value_cents
-        bucket["deals"] += 1
-    return [buckets[m] for m in months]
+        month = close_date.replace(day=1)
+        revenue[month] += value_cents
+        won[month] += 1
+    return [
+        {"month": m.isoformat()[:7], "revenue_cents": revenue[m], "deals": won[m]}
+        for m in months
+    ]
 
 
 def funnel(conn: Connection, today: date) -> tuple[list[dict], list[dict]]:
@@ -41,7 +47,10 @@ def funnel(conn: Connection, today: date) -> tuple[list[dict], list[dict]]:
     """
     since = month_start(today, MONTHS - 1)
     query = select(
-        deals.c.stage, deals.c.furthest_stage, deals.c.lost_from_stage, deals.c.value_cents
+        deals.c.stage,
+        deals.c.furthest_stage,
+        deals.c.lost_from_stage,
+        deals.c.value_cents,
     ).where(deals.c.created_at >= since)
     reached = {stage: 0 for stage in FUNNEL_STAGES}
     # A deal can also be lost after it was won (moved from Won to Lost); it gets its own row.
@@ -69,7 +78,11 @@ def figures(conn: Connection, today: date) -> dict:
     def won_between(start: date, end: date) -> tuple[int, int]:
         rows = conn.execute(
             select(deals.c.value_cents).where(
-                and_(deals.c.stage == "won", deals.c.close_date >= start, deals.c.close_date < end)
+                and_(
+                    deals.c.stage == "won",
+                    deals.c.close_date >= start,
+                    deals.c.close_date < end,
+                )
             )
         ).all()
         return sum(r.value_cents for r in rows), len(rows)
@@ -78,7 +91,9 @@ def figures(conn: Connection, today: date) -> dict:
     won_last, count_last = won_between(last_month, this_month)
     return {
         "open_value_cents": sum(totals[s]["value_cents"] for s in OPEN_STAGES),
-        "open_expected_cents": weighted_to_cents(sum(totals[s]["weighted"] for s in OPEN_STAGES)),
+        "open_expected_cents": weighted_to_cents(
+            sum(totals[s]["weighted"] for s in OPEN_STAGES)
+        ),
         "open_count": sum(totals[s]["count"] for s in OPEN_STAGES),
         "late_count": late_count(conn, today),
         "won_this_month_cents": won_this,

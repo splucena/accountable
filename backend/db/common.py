@@ -40,7 +40,9 @@ def paged(
     id_column: ColumnElement,
 ) -> dict[str, Any]:
     """Run `query` sorted and paged, with the total count of matching rows."""
-    total = conn.execute(select(func.count()).select_from(query.order_by(None).subquery())).scalar_one()
+    total = conn.execute(
+        select(func.count()).select_from(query.order_by(None).subquery())
+    ).scalar_one()
     sort_key = params.sort if params.sort in sort_columns else default_sort
     column = sort_columns[sort_key]
     descending = params.order == "desc"
@@ -50,7 +52,11 @@ def paged(
     )
     page_size = max(1, min(params.page_size, MAX_PAGE_SIZE))
     page = max(1, params.page)
-    rows = conn.execute(ordered.limit(page_size).offset((page - 1) * page_size)).mappings().all()
+    rows = (
+        conn.execute(ordered.limit(page_size).offset((page - 1) * page_size))
+        .mappings()
+        .all()
+    )
     return {
         "items": [dict(r) for r in rows],
         "total": total,
@@ -63,4 +69,6 @@ def paged(
 
 def stamps(new: bool = True) -> dict:
     moment = clock.now()
-    return {"created_at": moment, "updated_at": moment} if new else {"updated_at": moment}
+    return (
+        {"created_at": moment, "updated_at": moment} if new else {"updated_at": moment}
+    )

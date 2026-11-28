@@ -61,7 +61,10 @@ def test_deleting_a_deal_deletes_only_its_own_activities(make):
     only_deal = make.activity("Only the deal", deal_id=deal)
     shared = make.activity("Both", contact_id=contact, deal_id=deal)
     # The note, plus the "Moved from" system entry, go with the deal.
-    assert make.run(deal_queries.delete_impact, deal) == {"activities_deleted": 2, "activities_kept": 1}
+    assert make.run(deal_queries.delete_impact, deal) == {
+        "activities_deleted": 2,
+        "activities_kept": 1,
+    }
 
     make.run(deletes.delete_deal, deal)
 

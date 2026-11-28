@@ -8,7 +8,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from backend import clock, config
-from backend.api import activities, contacts, dashboard, deals, lookup, organizations, pipeline
+from backend.api import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    lookup,
+    organizations,
+    pipeline,
+)
 from backend.api.models import ValidationFailed, message_for
 from backend.db import engine as db_engine
 from backend.seed import load_sample_data
@@ -44,7 +52,11 @@ async def lifespan(_app: FastAPI):
 def _field_errors(exc: RequestValidationError) -> dict[str, str]:
     errors: dict[str, str] = {}
     for error in exc.errors():
-        location = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
+        location = [
+            str(part)
+            for part in error.get("loc", ())
+            if part not in ("body", "query", "path")
+        ]
         field = location[0] if location else "request"
         errors.setdefault(field, message_for(field))
     return errors
@@ -54,18 +66,30 @@ def create_app(test_mode: bool | None = None) -> FastAPI:
     app = FastAPI(title="Accountable", lifespan=lifespan)
 
     @app.exception_handler(ValidationFailed)
-    async def validation_failed(_request: Request, exc: ValidationFailed) -> JSONResponse:
+    async def validation_failed(
+        _request: Request, exc: ValidationFailed
+    ) -> JSONResponse:
         return JSONResponse(status_code=422, content={"errors": exc.errors})
 
     @app.exception_handler(RequestValidationError)
-    async def request_invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    async def request_invalid(
+        _request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         return JSONResponse(status_code=422, content={"errors": _field_errors(exc)})
 
     @app.get("/api/health")
     def health() -> dict:
         return {"status": "ok"}
 
-    for module in (organizations, contacts, deals, activities, lookup, pipeline, dashboard):
+    for module in (
+        organizations,
+        contacts,
+        deals,
+        activities,
+        lookup,
+        pipeline,
+        dashboard,
+    ):
         app.include_router(module.router)
 
     if config.test_mode() if test_mode is None else test_mode:

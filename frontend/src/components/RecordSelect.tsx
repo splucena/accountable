@@ -1,7 +1,11 @@
 // A searchable select for picking another record, so it stays usable with thousands (R25).
 import { useEffect, useId, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { api, queryString } from "../lib/api";
 import type { LookupItem, Ref } from "../lib/types";
@@ -25,49 +29,82 @@ interface Props {
 const NONE = { id: -1, name: "", detail: null } satisfies LookupItem;
 
 export function RecordSelect(props: Props) {
-  const { id, kind, value, onChange, placeholder, noneLabel, firstId, organizationId, invalid, describedBy, labelledBy } = props;
+  const {
+    id,
+    kind,
+    value,
+    onChange,
+    placeholder,
+    noneLabel,
+    firstId,
+    organizationId,
+    invalid,
+    describedBy,
+    labelledBy,
+  } = props;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
+  // The highlighted option belongs to the search it was picked in; a new search starts at the top.
+  const [highlight, setHighlight] = useState({ q: "", index: 0 });
+  const active = highlight.q === q ? highlight.index : 0;
   const listId = useId();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setQ(text), 150);
     return () => window.clearTimeout(timer);
   }, [text]);
 
-  const results = useQuery({
-    queryKey: ["lookup", kind, q, firstId ?? null, organizationId ?? null],
+  const lookup = (search: string) => ({
+    queryKey: ["lookup", kind, search, firstId ?? null, organizationId ?? null],
     queryFn: () =>
       api.get<LookupItem[]>(
-        `/lookup/${kind}${queryString({ q, first_id: firstId ?? undefined, organization_id: organizationId ?? undefined })}`,
+        `/lookup/${kind}${queryString({ q: search, first_id: firstId ?? undefined, organization_id: organizationId ?? undefined })}`,
       ),
+  });
+  const results = useQuery({
+    ...lookup(q),
     enabled: open,
     placeholderData: keepPreviousData,
   });
 
-  const options: LookupItem[] = [...(noneLabel && !q ? [NONE] : []), ...(results.data ?? [])];
+  const optionsFor = (search: string, items: LookupItem[] = []) => [
+    ...(noneLabel && !search ? [NONE] : []),
+    ...items,
+  ];
+  const options = optionsFor(q, results.data);
   // The list matches what's typed only once the pause is over and the answer is back.
   const settled = text === q && results.isSuccess && !results.isPlaceholderData;
-  const [pendingEnter, setPendingEnter] = useState(false);
 
-  useEffect(() => setActive(0), [q, open]);
+  function highlightAt(index: number) {
+    setHighlight({
+      q,
+      index: Math.max(0, Math.min(index, options.length - 1)),
+    });
+  }
+
+  function openList(next: boolean) {
+    setOpen(next);
+    setHighlight({ q, index: 0 });
+  }
 
   function choose(item: LookupItem) {
     onChange(item.id === NONE.id ? null : { id: item.id, name: item.name });
-    setOpen(false);
+    openList(false);
     setText("");
-    setPendingEnter(false);
   }
 
   // Enter pressed while typing picks from the list for what was typed, not the one before it.
-  useEffect(() => {
-    if (pendingEnter && settled && options[active]) choose(options[active]);
-  });
+  async function chooseFirstFor(typed: string) {
+    setQ(typed);
+    const items = await queryClient.fetchQuery(lookup(typed));
+    const first = optionsFor(typed, items)[0];
+    if (first) choose(first);
+  }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} onOpenChange={openList}>
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -81,7 +118,11 @@ export function RecordSelect(props: Props) {
           aria-describedby={describedBy}
           aria-labelledby={labelledBy ? `${labelledBy} ${id}` : undefined}
         >
-          {value ? <span>{value.name}</span> : <span className="placeholder">{placeholder}</span>}
+          {value ? (
+            <span>{value.name}</span>
+          ) : (
+            <span className="placeholder">{placeholder}</span>
+          )}
           <ChevronDown size={16} aria-hidden />
         </button>
       </Popover.Trigger>
@@ -89,39 +130,43 @@ export function RecordSelect(props: Props) {
         <Popover.Content className="popover" align="start" sideOffset={4}>
           <input
             className="input"
-            autoFocus
             aria-label={`Search ${kind}`}
             aria-controls={listId}
-            aria-activedescendant={options[active] ? `${listId}-${active}` : undefined}
+            aria-activedescendant={
+              options[active] ? `${listId}-${active}` : undefined
+            }
             placeholder={`Search ${kind}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
-                setActive((i) => Math.min(i + 1, options.length - 1));
+                highlightAt(active + 1);
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
-                setActive((i) => Math.max(i - 1, 0));
+                highlightAt(active - 1);
               } else if (event.key === "Enter") {
                 event.preventDefault();
-                if (settled) {
-                  if (options[active]) choose(options[active]);
-                } else {
-                  setQ(text);
-                  setPendingEnter(true);
-                }
+                if (!settled) void chooseFirstFor(text);
+                else if (options[active]) choose(options[active]);
               }
             }}
           />
-          <ul className="options" role="listbox" id={listId} aria-label={placeholder}>
+          <ul
+            className="options"
+            role="listbox"
+            id={listId}
+            aria-label={placeholder}
+          >
             {options.map((item, index) => (
+              // The search box handles the keyboard for the options (ARIA combobox pattern).
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={item.id}
                 id={`${listId}-${index}`}
                 role="option"
                 aria-selected={index === active}
-                onMouseEnter={() => setActive(index)}
+                onMouseEnter={() => highlightAt(index)}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(item)}
               >
@@ -129,7 +174,9 @@ export function RecordSelect(props: Props) {
                 {item.detail ? <small>{item.detail}</small> : null}
               </li>
             ))}
-            {results.isSuccess && options.length === 0 ? <li className="empty">No matches for “{q}”</li> : null}
+            {results.isSuccess && options.length === 0 ? (
+              <li className="empty">No matches for “{q}”</li>
+            ) : null}
           </ul>
         </Popover.Content>
       </Popover.Portal>

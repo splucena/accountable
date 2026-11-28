@@ -26,13 +26,22 @@ export function SummaryBar({ board }: { board: Pipeline }) {
       <div>
         <div className="mini" aria-hidden>
           {shares.map((s) => (
-            <div key={s.stage} style={{ flex: Math.max(s.share, 0.5), background: stageInfo(s.stage).color }} />
+            <div
+              key={s.stage}
+              style={{
+                flex: Math.max(s.share, 0.5),
+                background: stageInfo(s.stage).color,
+              }}
+            />
           ))}
         </div>
         <div className="mini-l">
           {shares.map((s) => (
             <span key={s.stage}>
-              <span className="dot" style={{ background: stageInfo(s.stage).color }} />
+              <span
+                className="dot"
+                style={{ background: stageInfo(s.stage).color }}
+              />
               {stageInfo(s.stage).label} {s.share}%
             </span>
           ))}

@@ -5,7 +5,8 @@ import type { Deal, Pipeline, PipelineColumn, Stage } from "./types";
 
 const toCents = (dollars: number) => Math.round(dollars * 100);
 const toDollars = (cents: number) => cents / 100;
-const expectedCents = (deal: Pick<Deal, "value" | "probability">) => Math.round((toCents(deal.value) * deal.probability) / 100);
+const expectedCents = (deal: Pick<Deal, "value" | "probability">) =>
+  Math.round((toCents(deal.value) * deal.probability) / 100);
 
 export interface Placement {
   stage: Stage;
@@ -16,10 +17,14 @@ export interface Placement {
 }
 
 /** Where a card is in the board's copy, or null. */
-export function findCard(board: Pipeline, dealId: number): { stage: Stage; index: number; card: Deal } | null {
+export function findCard(
+  board: Pipeline,
+  dealId: number,
+): { stage: Stage; index: number; card: Deal } | null {
   for (const column of board.columns) {
     const index = column.cards.findIndex((card) => card.id === dealId);
-    if (index >= 0) return { stage: column.stage, index, card: column.cards[index] };
+    if (index >= 0)
+      return { stage: column.stage, index, card: column.cards[index] };
   }
   return null;
 }
@@ -39,7 +44,12 @@ export function movedCard(card: Deal, stage: Stage): Deal {
   };
 }
 
-function adjust(column: PipelineColumn, valueCents: number, expected: number, count: number): PipelineColumn {
+function adjust(
+  column: PipelineColumn,
+  valueCents: number,
+  expected: number,
+  count: number,
+): PipelineColumn {
   return {
     ...column,
     count: column.count + count,
@@ -49,7 +59,10 @@ function adjust(column: PipelineColumn, valueCents: number, expected: number, co
 }
 
 /** The open pipeline's totals, from the open columns (Won and Lost aren't counted). */
-export function openTotals(columns: PipelineColumn[], lateCount: number): Pipeline["open"] {
+export function openTotals(
+  columns: PipelineColumn[],
+  lateCount: number,
+): Pipeline["open"] {
   const open = columns.filter((c) => isOpen(c.stage));
   return {
     count: open.reduce((sum, c) => sum + c.count, 0),
@@ -65,7 +78,13 @@ export function openTotals(columns: PipelineColumn[], lateCount: number): Pipeli
  * so they're adjusted by the moved card rather than worked out from the cards shown.
  * `as` puts that exact card in place of the moved one, to undo a move.
  */
-export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toIndex: number, as?: Deal): Pipeline {
+export function moveCard(
+  board: Pipeline,
+  dealId: number,
+  toStage: Stage,
+  toIndex: number,
+  as?: Deal,
+): Pipeline {
   const found = findCard(board, dealId);
   if (!found) return board;
   const { card, stage: fromStage } = found;
@@ -76,18 +95,21 @@ export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toInde
     let next = column;
     if (column.stage === fromStage) {
       next = { ...next, cards: next.cards.filter((c) => c.id !== dealId) };
-      if (fromStage !== toStage) next = adjust(next, -valueCents, -expectedCents(card), -1);
+      if (fromStage !== toStage)
+        next = adjust(next, -valueCents, -expectedCents(card), -1);
     }
     if (column.stage === toStage) {
       const cards = [...next.cards];
       cards.splice(Math.max(0, Math.min(toIndex, cards.length)), 0, moved);
       next = { ...next, cards };
-      if (fromStage !== toStage) next = adjust(next, valueCents, expectedCents(moved), 1);
+      if (fromStage !== toStage)
+        next = adjust(next, valueCents, expectedCents(moved), 1);
     }
     return next;
   });
 
-  const lateCount = board.open.late_count - (card.is_late ? 1 : 0) + (moved.is_late ? 1 : 0);
+  const lateCount =
+    board.open.late_count - (card.is_late ? 1 : 0) + (moved.is_late ? 1 : 0);
   return { columns, open: openTotals(columns, lateCount) };
 }
 
@@ -95,20 +117,30 @@ export function moveCard(board: Pipeline, dealId: number, toStage: Stage, toInde
  * Undo one failed move on the board as it is now: only that card goes back, to where it
  * was and as it was, so moves made since are kept.
  */
-export function undoMove(board: Pipeline, original: Deal, fromStage: Stage, fromIndex: number): Pipeline {
+export function undoMove(
+  board: Pipeline,
+  original: Deal,
+  fromStage: Stage,
+  fromIndex: number,
+): Pipeline {
   if (!findCard(board, original.id)) return board;
   return moveCard(board, original.id, fromStage, fromIndex, original);
 }
 
 /** The cards either side of `index` in a column, for the move request. */
-export function placementAt(board: Pipeline, dealId: number, stage: Stage): Placement {
+export function placementAt(
+  board: Pipeline,
+  dealId: number,
+  stage: Stage,
+): Placement {
   const column = board.columns.find((c) => c.stage === stage);
   const cards = column?.cards ?? [];
   const index = cards.findIndex((c) => c.id === dealId);
   return {
     stage,
     before_id: index > 0 ? cards[index - 1].id : null,
-    after_id: index >= 0 && index < cards.length - 1 ? cards[index + 1].id : null,
+    after_id:
+      index >= 0 && index < cards.length - 1 ? cards[index + 1].id : null,
   };
 }
 
@@ -117,5 +149,8 @@ export function openShares(board: Pipeline): { stage: Stage; share: number }[] {
   const total = board.open.value;
   return board.columns
     .filter((c) => isOpen(c.stage))
-    .map((c) => ({ stage: c.stage, share: total > 0 ? Math.round((c.value / total) * 100) : 0 }));
+    .map((c) => ({
+      stage: c.stage,
+      share: total > 0 ? Math.round((c.value / total) * 100) : 0,
+    }));
 }

@@ -17,8 +17,12 @@ from backend.tests.conftest import TODAY
 def data(engine):
     seed.reset(engine, TODAY)
     with engine.connect() as conn:
-        return {t.name: [dict(r) for r in conn.execute(select(t).order_by(t.c.id)).mappings()]
-                for t in (organizations, contacts, deals, activities)}
+        return {
+            t.name: [
+                dict(r) for r in conn.execute(select(t).order_by(t.c.id)).mappings()
+            ]
+            for t in (organizations, contacts, deals, activities)
+        }
 
 
 def months_back(day):
@@ -37,14 +41,18 @@ def test_at_least_six_industries(data):
 
 
 def test_every_status_including_contacts_with_no_organization(data):
-    assert set(Counter(c["status"] for c in data["contacts"])) == {"lead", "qualified", "customer"}
+    assert set(Counter(c["status"] for c in data["contacts"])) == {
+        "lead",
+        "qualified",
+        "customer",
+    }
     loners = [c for c in data["contacts"] if c["organization_id"] is None]
     assert loners
     assert {c["status"] for c in loners} == {"lead", "qualified", "customer"}
 
 
 def test_every_stage(data):
-    assert set(d["stage"] for d in data["deals"]) == set(STAGES)
+    assert {d["stage"] for d in data["deals"]} == set(STAGES)
 
 
 def test_won_and_lost_spread_over_twelve_months(data):
@@ -65,7 +73,8 @@ def test_open_deals_close_in_the_coming_months_and_some_are_late(data):
 
 def test_follow_ups_in_every_state(data):
     states = Counter(
-        follow_up_state(a["follow_up_date"], a["follow_up_done"], TODAY) for a in data["activities"]
+        follow_up_state(a["follow_up_date"], a["follow_up_done"], TODAY)
+        for a in data["activities"]
     )
     for state in ("overdue", "today", "upcoming", "later", "done"):
         assert states[state] > 0, state
@@ -87,7 +96,9 @@ def test_every_activity_links_somewhere_and_nothing_is_in_the_future(data):
 
 
 def test_no_placeholder_text(data):
-    text = " ".join(str(v) for rows in data.values() for row in rows for v in row.values()).lower()
+    text = " ".join(
+        str(v) for rows in data.values() for row in rows for v in row.values()
+    ).lower()
     assert "lorem" not in text and "ipsum" not in text and "test" not in text
 
 

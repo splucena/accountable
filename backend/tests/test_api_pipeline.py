@@ -20,29 +20,63 @@ def card_names(data, stage):
 
 
 def test_six_columns_in_order(client):
-    assert [c["stage"] for c in board(client)["columns"]] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
-    assert [c["label"] for c in board(client)["columns"]] == ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
+    assert [c["stage"] for c in board(client)["columns"]] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    ]
+    assert [c["label"] for c in board(client)["columns"]] == [
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+        "Won",
+        "Lost",
+    ]
 
 
 def test_column_totals_and_open_only_board_totals(client, make):
     org = make.org()
     make.deal("A", "new", 10_000, org_id=org)
     make.deal("B", "new", 5_000, org_id=org, probability=20)
-    make.deal("C", "negotiation", 40_000, org_id=org, close_date=TODAY - timedelta(days=1))
+    make.deal(
+        "C", "negotiation", 40_000, org_id=org, close_date=TODAY - timedelta(days=1)
+    )
     make.deal("W", "won", 70_000, org_id=org)
     make.deal("L", "lost", 30_000, org_id=org)
     data = board(client)
-    assert {k: column(data, "new")[k] for k in ("count", "value", "expected")} == {"count": 2, "value": 15000, "expected": 2000}
-    assert column(data, "won")["value"] == 70000 and column(data, "won")["expected"] == 70000
+    assert {k: column(data, "new")[k] for k in ("count", "value", "expected")} == {
+        "count": 2,
+        "value": 15000,
+        "expected": 2000,
+    }
+    assert (
+        column(data, "won")["value"] == 70000
+        and column(data, "won")["expected"] == 70000
+    )
     assert column(data, "lost")["count"] == 1 and column(data, "lost")["expected"] == 0
-    assert data["open"] == {"count": 3, "value": 55000, "expected": 32000, "late_count": 1}
+    assert data["open"] == {
+        "count": 3,
+        "value": 55000,
+        "expected": 32000,
+        "late_count": 1,
+    }
 
 
 def test_cards_carry_what_the_card_shows(client, make):
     org = make.org("Halvorsen Logistics")
     contact = make.contact("Priya Raman")
-    make.deal("Route planning", "negotiation", 39_500, org_id=org, contact_id=contact,
-              close_date=TODAY - timedelta(days=2))
+    make.deal(
+        "Route planning",
+        "negotiation",
+        39_500,
+        org_id=org,
+        contact_id=contact,
+        close_date=TODAY - timedelta(days=2),
+    )
     card = column(board(client), "negotiation")["cards"][0]
     assert card["name"] == "Route planning"
     assert card["organization"]["name"] == "Halvorsen Logistics"
@@ -72,20 +106,28 @@ def test_move_changes_stage_probability_and_place(client, make):
     x = make.deal("X", "qualified", org_id=org)
     y = make.deal("Y", "qualified", org_id=org)  # Y is on top
     a = make.deal("A", "new", org_id=org)
-    moved = client.post(f"/api/deals/{a}/move", json={"stage": "qualified", "before_id": y, "after_id": x})
+    moved = client.post(
+        f"/api/deals/{a}/move",
+        json={"stage": "qualified", "before_id": y, "after_id": x},
+    )
     assert moved.status_code == 200
     assert moved.json()["stage"] == "qualified" and moved.json()["probability"] == 25
     data = board(client)
     assert card_names(data, "qualified") == ["Y", "A", "X"]
     assert card_names(data, "new") == []
-    assert client.get(f"/api/deals/{a}").json()["timeline"][0]["description"] == "Moved from New to Qualified"
+    assert (
+        client.get(f"/api/deals/{a}").json()["timeline"][0]["description"]
+        == "Moved from New to Qualified"
+    )
 
 
 def test_move_within_a_column_keeps_the_probability(client, make):
     org = make.org()
     bottom = make.deal("Bottom", "proposal", org_id=org, probability=40)
     top = make.deal("Top", "proposal", org_id=org)
-    client.post(f"/api/deals/{bottom}/move", json={"stage": "proposal", "after_id": top})
+    client.post(
+        f"/api/deals/{bottom}/move", json={"stage": "proposal", "after_id": top}
+    )
     data = board(client)
     assert card_names(data, "proposal") == ["Bottom", "Top"]
     assert column(data, "proposal")["cards"][0]["probability"] == 40
@@ -95,7 +137,9 @@ def test_move_with_a_stale_neighbour_is_refused_and_changes_nothing(client, make
     org = make.org()
     a = make.deal("A", "new", org_id=org)
     b = make.deal("B", "qualified", org_id=org)
-    response = client.post(f"/api/deals/{a}/move", json={"stage": "proposal", "before_id": b})
+    response = client.post(
+        f"/api/deals/{a}/move", json={"stage": "proposal", "before_id": b}
+    )
     assert response.status_code == 409
     assert client.get(f"/api/deals/{a}").json()["stage"] == "new"
     assert client.get(f"/api/deals/{a}").json()["timeline"] == []
@@ -104,6 +148,12 @@ def test_move_with_a_stale_neighbour_is_refused_and_changes_nothing(client, make
 def test_add_deal_in_a_column_starts_at_that_stage_on_top(client, make):
     org = make.org()
     make.deal("Older", "proposal", org_id=org)
-    body = {"name": "Newest", "organization_id": org, "stage": "proposal", "value": 5000, "close_date": "2027-01-15"}
+    body = {
+        "name": "Newest",
+        "organization_id": org,
+        "stage": "proposal",
+        "value": 5000,
+        "close_date": "2027-01-15",
+    }
     assert client.post("/api/deals", json=body).json()["stage"] == "proposal"
     assert card_names(board(client), "proposal") == ["Newest", "Older"]

@@ -18,7 +18,9 @@ def test_data_is_all_there_after_reopening_the_file(tmp_path):
     path = tmp_path / "accountable.db"
     first, _ = db_engine.open_database(path)
     with first.begin() as conn:
-        org_id = organizations.insert_organization(conn, {"name": "Saltmarsh Brewing Co.", "industry": "Hospitality"})
+        org_id = organizations.insert_organization(
+            conn, {"name": "Saltmarsh Brewing Co.", "industry": "Hospitality"}
+        )
     first.dispose()
 
     second, is_new = db_engine.open_database(path)
@@ -26,6 +28,7 @@ def test_data_is_all_there_after_reopening_the_file(tmp_path):
         org = organizations.get_organization(conn, org_id)
     second.dispose()
     assert not is_new
+    assert org is not None
     assert org["name"] == "Saltmarsh Brewing Co."
     assert org["industry"] == "Hospitality"
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 
 interface Props {
@@ -10,17 +10,20 @@ interface Props {
 }
 
 /** Filters as you type, after a short pause (R8). */
-export function SearchBox({ value, onChange, label, placeholder, delay = 250 }: Props) {
+export function SearchBox({
+  value,
+  onChange,
+  label,
+  placeholder,
+  delay = 250,
+}: Props) {
   const [text, setText] = useState(value);
   const emitted = useRef(value);
-  const latest = useRef((next: string) => {
+  function emit(next: string) {
     emitted.current = next;
     onChange(next);
-  });
-  latest.current = (next: string) => {
-    emitted.current = next;
-    onChange(next);
-  };
+  }
+  const emitAfterPause = useEffectEvent(emit);
 
   // Take the value from outside only when someone else changed it (such as "Clear search"),
   // never when it's our own earlier search catching up while the user keeps typing.
@@ -33,7 +36,7 @@ export function SearchBox({ value, onChange, label, placeholder, delay = 250 }: 
 
   useEffect(() => {
     if (text === emitted.current) return;
-    const timer = window.setTimeout(() => latest.current(text), delay);
+    const timer = window.setTimeout(() => emitAfterPause(text), delay);
     return () => window.clearTimeout(timer);
   }, [text, delay]);
 
@@ -47,11 +50,19 @@ export function SearchBox({ value, onChange, label, placeholder, delay = 250 }: 
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") latest.current(text);
+          if (event.key === "Enter") emit(text);
         }}
       />
       {text ? (
-        <button type="button" className="btn icon" aria-label="Clear search" onClick={() => { setText(""); latest.current(""); }}>
+        <button
+          type="button"
+          className="btn icon"
+          aria-label="Clear search"
+          onClick={() => {
+            setText("");
+            emit("");
+          }}
+        >
           <X size={14} aria-hidden />
         </button>
       ) : null}

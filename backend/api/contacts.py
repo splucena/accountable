@@ -16,17 +16,29 @@ def _read(conn, contact_id: int) -> dict:
     if contact is None:
         raise not_found("contact")
     today = clock.today()
-    org = organizations.get_organization(conn, contact["organization_id"]) if contact["organization_id"] else None
+    org = (
+        organizations.get_organization(conn, contact["organization_id"])
+        if contact["organization_id"]
+        else None
+    )
     return {
         **contact_out({**contact, "organization_name": org["name"] if org else None}),
-        "deals": [deal_out(d, today) for d in deals.deals_where(conn, deals_table.c.contact_id == contact_id)],
-        "timeline": [activity_out(a, today) for a in activities.timeline(conn, contact_id=contact_id)],
+        "deals": [
+            deal_out(d, today)
+            for d in deals.deals_where(conn, deals_table.c.contact_id == contact_id)
+        ],
+        "timeline": [
+            activity_out(a, today)
+            for a in activities.timeline(conn, contact_id=contact_id)
+        ],
     }
 
 
 @router.get("")
 def list_contacts(conn: Conn, params: Params, status: str = "") -> dict:
-    result = contacts.list_contacts(conn, params, status if status in CONTACT_STATUSES else None)
+    result = contacts.list_contacts(
+        conn, params, status if status in CONTACT_STATUSES else None
+    )
     result["items"] = [contact_out(row) for row in result["items"]]
     return result
 

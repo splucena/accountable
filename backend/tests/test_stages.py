@@ -1,12 +1,27 @@
 import pytest
 
 from backend.domain import money
-from backend.domain.stages import CLOSED_STAGES, OPEN_STAGES, PROBABILITY, STAGES, funnel_rank, is_closed, is_open
+from backend.domain.stages import (
+    CLOSED_STAGES,
+    OPEN_STAGES,
+    PROBABILITY,
+    STAGES,
+    funnel_rank,
+    is_closed,
+    is_open,
+)
 
 
 @pytest.mark.parametrize(
     "stage, probability",
-    [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
+    [
+        ("new", 10),
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_default_probability(stage, probability):
     assert PROBABILITY[stage] == probability

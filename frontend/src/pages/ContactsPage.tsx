@@ -24,7 +24,10 @@ export function ContactsPage() {
   const status = list.filters.status ?? "";
   const result = useList<ContactRow>("contacts", list.query, { status });
   const remove = useDeleteRecord("contacts");
-  const [form, setForm] = useState<{ open: boolean; record: ContactRow | null }>({ open: false, record: null });
+  const [form, setForm] = useState<{
+    open: boolean;
+    record: ContactRow | null;
+  }>({ open: false, record: null });
   const [deleting, setDeleting] = useState<ContactRow | null>(null);
 
   const columns = useMemo(
@@ -33,7 +36,11 @@ export function ContactsPage() {
         helper.accessor("name", {
           header: "Name",
           meta: { sort: "name", className: "name" },
-          cell: (info) => <NameLink to={`/contacts/${info.row.original.id}`}>{info.getValue()}</NameLink>,
+          cell: (info) => (
+            <NameLink to={`/contacts/${info.row.original.id}`}>
+              {info.getValue()}
+            </NameLink>
+          ),
         }),
         helper.accessor("organization", {
           header: "Organization",
@@ -41,7 +48,7 @@ export function ContactsPage() {
           cell: (info) => {
             const org = info.getValue();
             return org ? (
-              <Link className="record-link" to={`/organizations/${org.id}`} onClick={(event) => event.stopPropagation()}>
+              <Link className="record-link" to={`/organizations/${org.id}`}>
                 {org.name}
               </Link>
             ) : (
@@ -49,10 +56,26 @@ export function ContactsPage() {
             );
           },
         }),
-        helper.accessor("job_title", { header: "Job title", meta: { sort: "job_title" }, cell: (info) => info.getValue() ?? "" }),
-        helper.accessor("email", { header: "Email", meta: { sort: "email" }, cell: (info) => info.getValue() ?? "" }),
-        helper.accessor("phone", { header: "Phone", meta: { sort: "phone", className: "mono" }, cell: (info) => info.getValue() ?? "" }),
-        helper.accessor("status", { header: "Status", meta: { sort: "status" }, cell: (info) => <StatusChip status={info.getValue()} /> }),
+        helper.accessor("job_title", {
+          header: "Job title",
+          meta: { sort: "job_title" },
+          cell: (info) => info.getValue() ?? "",
+        }),
+        helper.accessor("email", {
+          header: "Email",
+          meta: { sort: "email" },
+          cell: (info) => info.getValue() ?? "",
+        }),
+        helper.accessor("phone", {
+          header: "Phone",
+          meta: { sort: "phone", className: "mono" },
+          cell: (info) => info.getValue() ?? "",
+        }),
+        helper.accessor("status", {
+          header: "Status",
+          meta: { sort: "status" },
+          cell: (info) => <StatusChip status={info.getValue()} />,
+        }),
         helper.display({
           id: "actions",
           header: () => <span className="visually-hidden">Actions</span>,
@@ -69,20 +92,31 @@ export function ContactsPage() {
     [],
   );
 
-  const filterLabel = STATUSES.find((s) => s.key === status)?.label.toLowerCase();
+  const filterLabel = STATUSES.find(
+    (s) => s.key === status,
+  )?.label.toLowerCase();
 
   return (
     <>
-      <PageHeader title="Contacts" subtitle="The people you deal with: leads, qualified contacts and customers" />
+      <PageHeader
+        title="Contacts"
+        subtitle="The people you deal with: leads, qualified contacts and customers"
+      />
       <section className="panel table-panel">
         <div className="toolbar">
-          <SearchBox label="Search contacts" value={list.query.q} onChange={list.setSearch} />
+          <SearchBox
+            label="Search contacts"
+            value={list.query.q}
+            onChange={list.setSearch}
+          />
           <ToggleGroup.Root
             type="single"
             className="segmented"
             aria-label="Status"
             value={status || "all"}
-            onValueChange={(value) => value && list.setFilter("status", value === "all" ? "" : value)}
+            onValueChange={(value) =>
+              value && list.setFilter("status", value === "all" ? "" : value)
+            }
           >
             <ToggleGroup.Item value="all">All</ToggleGroup.Item>
             {STATUSES.map((s) => (
@@ -92,7 +126,11 @@ export function ContactsPage() {
             ))}
           </ToggleGroup.Root>
           <div className="grow" />
-          <button type="button" className="btn primary" onClick={() => setForm({ open: true, record: null })}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setForm({ open: true, record: null })}
+          >
             <Plus size={16} aria-hidden /> Add contact
           </button>
         </div>
@@ -109,15 +147,13 @@ export function ContactsPage() {
             list.query.q || status ? (
               <>
                 <span>
-                  No {filterLabel ? `${filterLabel} ` : ""}contacts{list.query.q ? ` match “${list.query.q}”` : ""}
+                  No {filterLabel ? `${filterLabel} ` : ""}contacts
+                  {list.query.q ? ` match “${list.query.q}”` : ""}
                 </span>
                 <button
                   type="button"
                   className="btn secondary small"
-                  onClick={() => {
-                    list.setSearch("");
-                    list.setFilter("status", "");
-                  }}
+                  onClick={list.clearSearch}
                 >
                   Clear search
                 </button>
@@ -128,10 +164,20 @@ export function ContactsPage() {
           }
         />
         {result.data ? (
-          <Pagination page={result.data.page} pageSize={result.data.page_size} total={result.data.total} noun="contacts" onPage={list.setPage} />
+          <Pagination
+            page={result.data.page}
+            pageSize={result.data.page_size}
+            total={result.data.total}
+            noun="contacts"
+            onPage={list.setPage}
+          />
         ) : null}
       </section>
-      <ContactForm open={form.open} contact={form.record} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} />
+      <ContactForm
+        open={form.open}
+        contact={form.record}
+        onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
+      />
       {deleting ? (
         <ConfirmDelete
           kind="contact"

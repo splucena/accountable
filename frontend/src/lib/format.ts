@@ -1,8 +1,16 @@
 // Money, dates and percentages, in the brand's plain style.
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 
-const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+const whole = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const cents = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+});
 
 /** `$12,500`, or `$12,500.50` when there are cents. Money always shows its currency. */
 export function money(value: number): string {
@@ -55,9 +63,15 @@ export function when(value: string, today: string = localToday()): string {
 }
 
 /** The follow-up label for a state the backend worked out (Concern 12). */
-export function followUpLabel(state: string | null, date: string | null, today: string = localToday()): string {
+export function followUpLabel(
+  state: string | null,
+  date: string | null,
+  today: string = localToday(),
+): string {
   if (!state || !date) return "";
-  const days = Math.abs(differenceInCalendarDays(parseISO(today), parseISO(date)));
+  const days = Math.abs(
+    differenceInCalendarDays(parseISO(today), parseISO(date)),
+  );
   switch (state) {
     case "overdue":
       return days === 1 ? "1 day overdue" : `${days} days overdue`;

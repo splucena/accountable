@@ -23,7 +23,9 @@ def system_entries(make, **link):
 # R17: probabilities
 
 
-@pytest.mark.parametrize("stage, probability", [("new", 10), ("proposal", 50), ("won", 100), ("lost", 0)])
+@pytest.mark.parametrize(
+    "stage, probability", [("new", 10), ("proposal", 50), ("won", 100), ("lost", 0)]
+)
 def test_new_deal_takes_its_stage_probability(make, stage, probability):
     assert make.get_deal(make.deal(stage=stage))["probability"] == probability
 
@@ -60,7 +62,10 @@ def test_stage_change_writes_moved_from_entry_by_move_and_by_form(make):
     deal_id = make.deal(stage="proposal")
     move(make, deal_id, "negotiation")
     save(make, deal_id, stage="qualified")
-    assert system_entries(make, deal_id=deal_id) == ["Moved from Negotiation to Qualified", "Moved from Proposal to Negotiation"]
+    assert system_entries(make, deal_id=deal_id) == [
+        "Moved from Negotiation to Qualified",
+        "Moved from Proposal to Negotiation",
+    ]
 
 
 def test_no_entry_without_a_stage_change(make):
@@ -73,11 +78,15 @@ def test_no_entry_without_a_stage_change(make):
 # R31: the customer rule
 
 
-@pytest.mark.parametrize("status, label", [("lead", "Lead"), ("qualified", "Qualified")])
+@pytest.mark.parametrize(
+    "status, label", [("lead", "Lead"), ("qualified", "Qualified")]
+)
 @pytest.mark.parametrize("path", ["move", "form"])
 def test_won_makes_main_contact_a_customer(make, status, label, path):
     contact_id = make.contact(status=status)
-    deal_id = make.deal(name="Brand refresh", stage="negotiation", contact_id=contact_id)
+    deal_id = make.deal(
+        name="Brand refresh", stage="negotiation", contact_id=contact_id
+    )
     if path == "move":
         move(make, deal_id, "won")
     else:

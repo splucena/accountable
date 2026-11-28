@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { addDays, format } from "date-fns";
 import { FormDialog } from "../components/FormDialog";
@@ -22,7 +22,12 @@ interface Props {
   onSaved?: (deal: DealDetail) => void;
 }
 
-function toValues(deal?: Deal | null, stage: Stage = "new", organization?: Ref | null, contact?: Ref | null): DealValues {
+function toValues(
+  deal?: Deal | null,
+  stage: Stage = "new",
+  organization?: Ref | null,
+  contact?: Ref | null,
+): DealValues {
   if (deal) {
     return {
       name: deal.name,
@@ -45,16 +50,32 @@ function toValues(deal?: Deal | null, stage: Stage = "new", organization?: Ref |
   };
 }
 
-export function DealForm({ open, onOpenChange, deal, stage, organization, contact, onSaved }: Props) {
+export function DealForm({
+  open,
+  onOpenChange,
+  deal,
+  stage,
+  organization,
+  contact,
+  onSaved,
+}: Props) {
   const save = useSaveDeal();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, control, handleSubmit, reset, setError, setValue, watch, formState } = useForm<DealValues, unknown, DealOutput>({
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    setValue,
+    formState,
+  } = useForm<DealValues, unknown, DealOutput>({
     resolver: zodResolver(dealSchema),
     defaultValues: toValues(deal, stage, organization, contact),
   });
   const errors = formState.errors;
-  const chosenOrganization = watch("organization");
-  const chosenContact = watch("contact");
+  const chosenOrganization = useWatch({ control, name: "organization" });
+  const chosenContact = useWatch({ control, name: "contact" });
 
   useOnOpen(open, () => {
     reset(toValues(deal, stage, organization, contact));
@@ -80,14 +101,25 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
       onSaved?.(saved);
     } catch (error) {
       setFormError(
-        applyServerErrors(error, setError, ["name", "organization", "contact", "stage", "value", "probability", "close_date"]),
+        applyServerErrors(error, setError, [
+          "name",
+          "organization",
+          "contact",
+          "stage",
+          "value",
+          "probability",
+          "close_date",
+        ]),
       );
     }
   });
 
   const stageField = register("stage", {
     // Concern 9: a new stage fills in its probability straight away; the user can then type another.
-    onChange: (event) => setValue("probability", defaultProbability(event.target.value as Stage), { shouldValidate: true }),
+    onChange: (event) =>
+      setValue("probability", defaultProbability(event.target.value as Stage), {
+        shouldValidate: true,
+      }),
   });
 
   return (
@@ -101,10 +133,20 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
       formError={formError}
     >
       <Field id="deal-name" label="Name" error={errors.name?.message}>
-        <input className="input" autoComplete="off" {...describe("deal-name", errors.name?.message)} {...register("name")} />
+        <input
+          className="input"
+          autoComplete="off"
+          {...describe("deal-name", errors.name?.message)}
+          {...register("name")}
+        />
       </Field>
       <div className="row-2">
-        <Field id="deal-org" label="Organization" error={errors.organization?.message} asGroup>
+        <Field
+          id="deal-org"
+          label="Organization"
+          error={errors.organization?.message}
+          asGroup
+        >
           <Controller
             control={control}
             name="organization"
@@ -114,7 +156,11 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
                 kind="organizations"
                 value={field.value}
                 onChange={field.onChange}
-                placeholder={deal && !deal.organization ? "No organization: choose one" : "Choose an organization"}
+                placeholder={
+                  deal && !deal.organization
+                    ? "No organization: choose one"
+                    : "Choose an organization"
+                }
                 labelledBy="deal-org-label"
                 invalid={Boolean(errors.organization)}
                 describedBy={errors.organization ? "deal-org-error" : undefined}
@@ -122,7 +168,12 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
             )}
           />
         </Field>
-        <Field id="deal-contact" label="Main contact" error={errors.contact?.message} asGroup>
+        <Field
+          id="deal-contact"
+          label="Main contact"
+          error={errors.contact?.message}
+          asGroup
+        >
           <Controller
             control={control}
             name="contact"
@@ -144,7 +195,11 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
       </div>
       <div className="row-2">
         <Field id="deal-stage" label="Stage" error={errors.stage?.message}>
-          <select className="select" {...describe("deal-stage", errors.stage?.message)} {...stageField}>
+          <select
+            className="select"
+            {...describe("deal-stage", errors.stage?.message)}
+            {...stageField}
+          >
             {STAGES.map((s) => (
               <option key={s.key} value={s.key}>
                 {s.label}
@@ -152,8 +207,17 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
             ))}
           </select>
         </Field>
-        <Field id="deal-close" label="Close date" error={errors.close_date?.message}>
-          <input className="input" type="date" {...describe("deal-close", errors.close_date?.message)} {...register("close_date")} />
+        <Field
+          id="deal-close"
+          label="Close date"
+          error={errors.close_date?.message}
+        >
+          <input
+            className="input"
+            type="date"
+            {...describe("deal-close", errors.close_date?.message)}
+            {...register("close_date")}
+          />
         </Field>
       </div>
       <div className="row-2">
@@ -171,7 +235,11 @@ export function DealForm({ open, onOpenChange, deal, stage, organization, contac
             />
           </div>
         </Field>
-        <Field id="deal-probability" label="Probability of close" error={errors.probability?.message}>
+        <Field
+          id="deal-probability"
+          label="Probability of close"
+          error={errors.probability?.message}
+        >
           <div className="input-affix suffix">
             <input
               className="input mono"

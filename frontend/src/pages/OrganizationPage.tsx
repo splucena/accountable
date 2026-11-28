@@ -23,7 +23,8 @@ export function OrganizationPage() {
   const [adding, setAdding] = useState<"contact" | "deal" | null>(null);
 
   const org = record.data;
-  if (!org) return <PageState loading={record.isLoading} error={record.error} />;
+  if (!org)
+    return <PageState loading={record.isLoading} error={record.error} />;
   const self = { id: org.id, name: org.name };
   const openDeals = org.deals.filter((d) => isOpen(d.stage));
 
@@ -40,7 +41,15 @@ export function OrganizationPage() {
           <Fact label="Industry">{org.industry || "Not set"}</Fact>
           <Fact label="Website">
             {org.website ? (
-              <a href={/^https?:\/\//.test(org.website) ? org.website : `https://${org.website}`} target="_blank" rel="noreferrer">
+              <a
+                href={
+                  /^https?:\/\//.test(org.website)
+                    ? org.website
+                    : `https://${org.website}`
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
                 {org.website}
               </a>
             ) : (
@@ -64,7 +73,11 @@ export function OrganizationPage() {
               <h2 id="org-contacts">Contacts</h2>
               <p className="note">People at {org.name}</p>
             </div>
-            <button type="button" className="btn secondary small" onClick={() => setAdding("contact")}>
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => setAdding("contact")}
+            >
               <Plus size={14} aria-hidden /> Add contact
             </button>
           </div>
@@ -76,7 +89,10 @@ export function OrganizationPage() {
                     <Link className="record-link" to={`/contacts/${c.id}`}>
                       {c.name}
                     </Link>
-                    <div className="sub">{[c.job_title, c.email].filter(Boolean).join(" · ") || "No details yet"}</div>
+                    <div className="sub">
+                      {[c.job_title, c.email].filter(Boolean).join(" · ") ||
+                        "No details yet"}
+                    </div>
                   </div>
                   <StatusChip status={c.status} />
                 </li>
@@ -93,7 +109,11 @@ export function OrganizationPage() {
               <h2 id="org-deals">Deals</h2>
               <p className="note">Every deal with {org.name}</p>
             </div>
-            <button type="button" className="btn secondary small" onClick={() => setAdding("deal")}>
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => setAdding("deal")}
+            >
               <Plus size={14} aria-hidden /> Add deal
             </button>
           </div>
@@ -107,13 +127,17 @@ export function OrganizationPage() {
                     </Link>
                     <div className="sub">
                       {d.contact ? `${d.contact.name} · ` : ""}
-                      {isOpen(d.stage) ? "Closes" : "Closed"} {day(d.close_date)}
+                      {isOpen(d.stage) ? "Closes" : "Closed"}{" "}
+                      {day(d.close_date)}
                     </div>
                   </div>
                   <div className="right">
                     {d.is_late ? <LateChip /> : null}
                     <StageChip stage={d.stage} />
-                    <span className="mono" style={{ minWidth: 84, textAlign: "right" }}>
+                    <span
+                      className="mono"
+                      style={{ minWidth: 84, textAlign: "right" }}
+                    >
                       {money(d.value)}
                     </span>
                   </div>
@@ -126,9 +150,21 @@ export function OrganizationPage() {
         </section>
       </div>
 
-      <OrganizationForm open={editing} onOpenChange={setEditing} organization={org} />
-      <ContactForm open={adding === "contact"} onOpenChange={(open) => !open && setAdding(null)} organization={self} />
-      <DealForm open={adding === "deal"} onOpenChange={(open) => !open && setAdding(null)} organization={self} />
+      <OrganizationForm
+        open={editing}
+        onOpenChange={setEditing}
+        organization={org}
+      />
+      <ContactForm
+        open={adding === "contact"}
+        onOpenChange={(open) => !open && setAdding(null)}
+        organization={self}
+      />
+      <DealForm
+        open={adding === "deal"}
+        onOpenChange={(open) => !open && setAdding(null)}
+        organization={self}
+      />
       <ConfirmDelete
         kind="organization"
         id={org.id}

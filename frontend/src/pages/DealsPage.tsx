@@ -18,9 +18,17 @@ import type { Deal, Ref } from "../lib/types";
 const helper = columnHelper<Deal>();
 const FILTERS = ["stage", "late"];
 
-function RefLink({ to, value, none }: { to: string; value: Ref | null; none: string }) {
+function RefLink({
+  to,
+  value,
+  none,
+}: {
+  to: string;
+  value: Ref | null;
+  none: string;
+}) {
   return value ? (
-    <Link className="record-link" to={`/${to}/${value.id}`} onClick={(event) => event.stopPropagation()}>
+    <Link className="record-link" to={`/${to}/${value.id}`}>
       {value.name}
     </Link>
   ) : (
@@ -31,9 +39,15 @@ function RefLink({ to, value, none }: { to: string; value: Ref | null; none: str
 export function DealsPage() {
   const navigate = useNavigate();
   const list = useListState("close_date", "asc", FILTERS);
-  const result = useList<Deal>("deals", list.query, { stage: list.filters.stage ?? "", late: list.filters.late ?? "" });
+  const result = useList<Deal>("deals", list.query, {
+    stage: list.filters.stage ?? "",
+    late: list.filters.late ?? "",
+  });
   const remove = useDeleteRecord("deals");
-  const [form, setForm] = useState<{ open: boolean; record: Deal | null }>({ open: false, record: null });
+  const [form, setForm] = useState<{ open: boolean; record: Deal | null }>({
+    open: false,
+    record: null,
+  });
   const [deleting, setDeleting] = useState<Deal | null>(null);
 
   const columns = useMemo(
@@ -43,8 +57,12 @@ export function DealsPage() {
           header: "Name",
           meta: { sort: "name", className: "name" },
           cell: (info) => (
-            <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-              <NameLink to={`/deals/${info.row.original.id}`}>{info.getValue()}</NameLink>
+            <span
+              style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
+            >
+              <NameLink to={`/deals/${info.row.original.id}`}>
+                {info.getValue()}
+              </NameLink>
               {info.row.original.is_late ? <LateChip /> : null}
             </span>
           ),
@@ -52,15 +70,31 @@ export function DealsPage() {
         helper.accessor("organization", {
           header: "Organization",
           meta: { sort: "organization" },
-          cell: (info) => <RefLink to="organizations" value={info.getValue()} none="No organization" />,
+          cell: (info) => (
+            <RefLink
+              to="organizations"
+              value={info.getValue()}
+              none="No organization"
+            />
+          ),
         }),
         helper.accessor("contact", {
           header: "Main contact",
           meta: { sort: "contact" },
-          cell: (info) => <RefLink to="contacts" value={info.getValue()} none="None" />,
+          cell: (info) => (
+            <RefLink to="contacts" value={info.getValue()} none="None" />
+          ),
         }),
-        helper.accessor("stage", { header: "Stage", meta: { sort: "stage" }, cell: (info) => <StageChip stage={info.getValue()} /> }),
-        helper.accessor("value", { header: "Value", meta: { sort: "value", numeric: true }, cell: (info) => money(info.getValue()) }),
+        helper.accessor("stage", {
+          header: "Stage",
+          meta: { sort: "stage" },
+          cell: (info) => <StageChip stage={info.getValue()} />,
+        }),
+        helper.accessor("value", {
+          header: "Value",
+          meta: { sort: "value", numeric: true },
+          cell: (info) => money(info.getValue()),
+        }),
         helper.accessor("probability", {
           header: "Probability",
           meta: { sort: "probability", numeric: true },
@@ -70,7 +104,13 @@ export function DealsPage() {
           header: "Close date",
           meta: { sort: "close_date", numeric: true },
           cell: (info) => (
-            <span style={info.row.original.is_late ? { color: "var(--raspberry-deep)", fontWeight: 600 } : undefined}>
+            <span
+              style={
+                info.row.original.is_late
+                  ? { color: "var(--raspberry-deep)", fontWeight: 600 }
+                  : undefined
+              }
+            >
               {day(info.getValue())}
             </span>
           ),
@@ -93,10 +133,17 @@ export function DealsPage() {
 
   return (
     <>
-      <PageHeader title="Deals" subtitle="Every potential sale, with its stage, value and close date" />
+      <PageHeader
+        title="Deals"
+        subtitle="Every potential sale, with its stage, value and close date"
+      />
       <section className="panel table-panel">
         <div className="toolbar">
-          <SearchBox label="Search deals" value={list.query.q} onChange={list.setSearch} />
+          <SearchBox
+            label="Search deals"
+            value={list.query.q}
+            onChange={list.setSearch}
+          />
           <select
             className="select"
             style={{ width: 170 }}
@@ -111,16 +158,29 @@ export function DealsPage() {
               </option>
             ))}
           </select>
-          <label style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+          <label
+            style={{
+              display: "inline-flex",
+              gap: 8,
+              alignItems: "center",
+              fontSize: 14,
+            }}
+          >
             <input
               type="checkbox"
               checked={list.filters.late === "true"}
-              onChange={(event) => list.setFilter("late", event.target.checked ? "true" : "")}
+              onChange={(event) =>
+                list.setFilter("late", event.target.checked ? "true" : "")
+              }
             />
             Late only
           </label>
           <div className="grow" />
-          <button type="button" className="btn primary" onClick={() => setForm({ open: true, record: null })}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setForm({ open: true, record: null })}
+          >
             <Plus size={16} aria-hidden /> Add deal
           </button>
         </div>
@@ -136,15 +196,14 @@ export function DealsPage() {
           empty={
             list.query.q || list.filters.stage || list.filters.late ? (
               <>
-                <span>No deals match{list.query.q ? ` “${list.query.q}”` : " these filters"}</span>
+                <span>
+                  No deals match
+                  {list.query.q ? ` “${list.query.q}”` : " these filters"}
+                </span>
                 <button
                   type="button"
                   className="btn secondary small"
-                  onClick={() => {
-                    list.setSearch("");
-                    list.setFilter("stage", "");
-                    list.setFilter("late", "");
-                  }}
+                  onClick={list.clearSearch}
                 >
                   Clear search
                 </button>
@@ -155,10 +214,20 @@ export function DealsPage() {
           }
         />
         {result.data ? (
-          <Pagination page={result.data.page} pageSize={result.data.page_size} total={result.data.total} noun="deals" onPage={list.setPage} />
+          <Pagination
+            page={result.data.page}
+            pageSize={result.data.page_size}
+            total={result.data.total}
+            noun="deals"
+            onPage={list.setPage}
+          />
         ) : null}
       </section>
-      <DealForm open={form.open} deal={form.record} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} />
+      <DealForm
+        open={form.open}
+        deal={form.record}
+        onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
+      />
       {deleting ? (
         <ConfirmDelete
           kind="deal"

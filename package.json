@@ -15,9 +15,15 @@
     "dev:web": "npm run dev --workspace frontend",
     "seed": "uv run python -m backend.seed",
     "test": "npm run test:web && npm run test:api && npm run test:e2e",
-    "test:web": "npm run test --workspace frontend",
-    "test:api": "uv run pytest",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+    "test:web": "npm run test:coverage --workspace frontend",
+    "test:api": "uv run pytest --cov",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "npm run lint && npm run typecheck && npm run secrets && npm run test:web && npm run test:api",
+    "lint": "npm run lint --workspace frontend && uv run ruff format --check && uv run ruff check",
+    "typecheck": "npm run typecheck --workspace frontend && uv run ty check",
+    "secrets": "gitleaks git --log-opts=--all --redact --no-banner && gitleaks dir . --redact --no-banner",
+    "format": "npm run format --workspace frontend && uv run ruff format"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",

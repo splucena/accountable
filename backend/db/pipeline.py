@@ -22,7 +22,11 @@ def column_totals(conn: Connection) -> dict[str, dict]:
     ).group_by(deals.c.stage)
     totals = {stage: {"count": 0, "value_cents": 0, "weighted": 0} for stage in STAGES}
     for stage, count, value, weighted in conn.execute(query):
-        totals[stage] = {"count": count, "value_cents": int(value), "weighted": int(weighted)}
+        totals[stage] = {
+            "count": count,
+            "value_cents": int(value),
+            "weighted": int(weighted),
+        }
     return totals
 
 
@@ -32,7 +36,9 @@ def weighted_to_cents(weighted: int) -> int:
 
 
 def late_count(conn: Connection, today: date) -> int:
-    return conn.execute(select(func.count()).where(deal_queries.late_condition(today))).scalar_one()
+    return conn.execute(
+        select(func.count()).where(deal_queries.late_condition(today))
+    ).scalar_one()
 
 
 def cards(conn: Connection, stage: str, show_all: bool) -> list[dict]:
@@ -45,4 +51,6 @@ def cards(conn: Connection, stage: str, show_all: bool) -> list[dict]:
         .order_by(deals.c.closed_at.desc().nulls_last(), deals.c.id.desc())
         .limit(CLOSED_LIMIT)
     )
-    return deal_queries.deals_where(conn, and_(deals.c.stage == stage, deals.c.id.in_(recent)))
+    return deal_queries.deals_where(
+        conn, and_(deals.c.stage == stage, deals.c.id.in_(recent))
+    )

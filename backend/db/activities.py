@@ -5,7 +5,8 @@ from datetime import date
 from sqlalchemy import Connection, delete, insert, select, update
 
 from backend.db.common import stamps
-from backend.db.schema import activities as a, contacts, deals
+from backend.db.schema import activities as a
+from backend.db.schema import contacts, deals
 
 ACTIVITY_COLUMNS = (
     a.c.id,
@@ -20,18 +21,30 @@ ACTIVITY_COLUMNS = (
     a.c.follow_up_done,
 )
 
-FIELDS = ("type", "description", "occurred_at", "contact_id", "deal_id", "follow_up_date", "follow_up_done")
+FIELDS = (
+    "type",
+    "description",
+    "occurred_at",
+    "contact_id",
+    "deal_id",
+    "follow_up_date",
+    "follow_up_done",
+)
 
 
 def _joined():
-    return a.outerjoin(contacts, a.c.contact_id == contacts.c.id).outerjoin(deals, a.c.deal_id == deals.c.id)
+    return a.outerjoin(contacts, a.c.contact_id == contacts.c.id).outerjoin(
+        deals, a.c.deal_id == deals.c.id
+    )
 
 
 def _select():
     return select(*ACTIVITY_COLUMNS).select_from(_joined())
 
 
-def timeline(conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None) -> list[dict]:
+def timeline(
+    conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None
+) -> list[dict]:
     """Every activity linked to the record, newest first (R27)."""
     query = _select().order_by(a.c.occurred_at.desc(), a.c.id.desc())
     if contact_id is not None:
@@ -50,7 +63,11 @@ def open_follow_ups_until(conn: Connection, last_day: date) -> list[dict]:
     """Open follow-ups due on or before `last_day`, earliest first."""
     query = (
         _select()
-        .where(a.c.follow_up_date.is_not(None), a.c.follow_up_done.is_(False), a.c.follow_up_date <= last_day)
+        .where(
+            a.c.follow_up_date.is_not(None),
+            a.c.follow_up_done.is_(False),
+            a.c.follow_up_date <= last_day,
+        )
         .order_by(a.c.follow_up_date, a.c.occurred_at, a.c.id)
     )
     return [dict(r) for r in conn.execute(query).mappings()]
@@ -64,29 +81,46 @@ def get_activity(conn: Connection, activity_id: int) -> dict | None:
 def insert_activity(conn: Connection, values: dict) -> int:
     data = {k: values.get(k) for k in FIELDS}
     data["follow_up_done"] = bool(data["follow_up_done"])
-    return conn.execute(insert(a).values(**data, **stamps())).inserted_primary_key[0]
+    query = insert(a).values(**data, **stamps()).returning(a.c.id)
+    return conn.execute(query).scalar_one()
 
 
 def update_activity(conn: Connection, activity_id: int, values: dict) -> None:
     data = {k: values[k] for k in FIELDS if k in values}
-    conn.execute(update(a).where(a.c.id == activity_id).values(**data, **stamps(new=False)))
+    conn.execute(
+        update(a).where(a.c.id == activity_id).values(**data, **stamps(new=False))
+    )
 
 
 def delete_activity(conn: Connection, activity_id: int) -> None:
     conn.execute(delete(a).where(a.c.id == activity_id))
 
 
-def delete_only_linked_to(conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None) -> None:
+def delete_only_linked_to(
+    conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None
+) -> None:
     """Delete the activities linked to this record and nothing else (R21)."""
     if contact_id is not None:
-        conn.execute(delete(a).where(a.c.contact_id == contact_id, a.c.deal_id.is_(None)))
+        conn.execute(
+            delete(a).where(a.c.contact_id == contact_id, a.c.deal_id.is_(None))
+        )
     if deal_id is not None:
         conn.execute(delete(a).where(a.c.deal_id == deal_id, a.c.contact_id.is_(None)))
 
 
-def unlink(conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None) -> None:
+def unlink(
+    conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None
+) -> None:
     """Clear the deleted side of activities that also link to another record (R21)."""
     if contact_id is not None:
-        conn.execute(update(a).where(a.c.contact_id == contact_id).values(contact_id=None, **stamps(new=False)))
+        conn.execute(
+            update(a)
+            .where(a.c.contact_id == contact_id)
+            .values(contact_id=None, **stamps(new=False))
+        )
     if deal_id is not None:
-        conn.execute(update(a).where(a.c.deal_id == deal_id).values(deal_id=None, **stamps(new=False)))
+        conn.execute(
+            update(a)
+            .where(a.c.deal_id == deal_id)
+            .values(deal_id=None, **stamps(new=False))
+        )

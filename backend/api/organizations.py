@@ -17,9 +17,16 @@ def _read(conn, org_id: int) -> dict:
     today = clock.today()
     return {
         **organization_out(org),
-        "contacts": [contact_out({**c, "organization_id": org_id, "organization_name": org["name"]})
-                     for c in contacts.contacts_of_organization(conn, org_id)],
-        "deals": [deal_out(d, today) for d in deals.deals_where(conn, deals_table.c.organization_id == org_id)],
+        "contacts": [
+            contact_out(
+                {**c, "organization_id": org_id, "organization_name": org["name"]}
+            )
+            for c in contacts.contacts_of_organization(conn, org_id)
+        ],
+        "deals": [
+            deal_out(d, today)
+            for d in deals.deals_where(conn, deals_table.c.organization_id == org_id)
+        ],
     }
 
 

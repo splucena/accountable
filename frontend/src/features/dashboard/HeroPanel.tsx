@@ -15,7 +15,8 @@ export function HeroPanel({ data }: { data: Dashboard }) {
     <section className="hero" aria-label="Summary">
       <div>
         <p className="greet">
-          {greeting(new Date().getHours())}. Here's how sales are going in {month}.
+          {greeting(new Date().getHours())}. Here's how sales are going in{" "}
+          {month}.
         </p>
         <div className="figs">
           <div className="fig">
@@ -46,7 +47,9 @@ export function HeroPanel({ data }: { data: Dashboard }) {
               {money(f.won_this_month)}
             </div>
             <div className="s">
-              {wonChange === null ? `Nothing won in ${lastMonth}` : `${wonChange > 0 ? "+" : ""}${wonChange}% vs ${lastMonth}`}
+              {wonChange === null
+                ? `Nothing won in ${lastMonth}`
+                : `${wonChange > 0 ? "+" : ""}${wonChange}% vs ${lastMonth}`}
             </div>
           </div>
           <div className="fig">

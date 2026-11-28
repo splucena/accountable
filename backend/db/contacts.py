@@ -3,31 +3,38 @@
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from backend.db.common import ListParams, matches_any, paged, stamps
-from backend.db.schema import activities, contacts as c, deals, organizations as o
+from backend.db.schema import activities, deals
+from backend.db.schema import contacts as c
+from backend.db.schema import organizations as o
 
 FIELDS = ("name", "email", "phone", "job_title", "organization_id", "status")
 
-STATUS_ORDER = case({"lead": 0, "qualified": 1, "customer": 2}, value=c.c.status, else_=3)
+STATUS_ORDER = case(
+    {"lead": 0, "qualified": 1, "customer": 2}, value=c.c.status, else_=3
+)
 
 
-def list_contacts(conn: Connection, params: ListParams, status: str | None = None) -> dict:
-    query = (
-        select(
-            c.c.id,
-            c.c.name,
-            c.c.email,
-            c.c.phone,
-            c.c.job_title,
-            c.c.status,
-            c.c.organization_id,
-            o.c.name.label("organization_name"),
-        )
-        .select_from(c.outerjoin(o, c.c.organization_id == o.c.id))
-    )
+def list_contacts(
+    conn: Connection, params: ListParams, status: str | None = None
+) -> dict:
+    query = select(
+        c.c.id,
+        c.c.name,
+        c.c.email,
+        c.c.phone,
+        c.c.job_title,
+        c.c.status,
+        c.c.organization_id,
+        o.c.name.label("organization_name"),
+    ).select_from(c.outerjoin(o, c.c.organization_id == o.c.id))
     if status:
         query = query.where(c.c.status == status)
     if params.q.strip():
-        query = query.where(matches_any(params.q, c.c.name, c.c.email, c.c.phone, c.c.job_title, o.c.name))
+        query = query.where(
+            matches_any(
+                params.q, c.c.name, c.c.email, c.c.phone, c.c.job_title, o.c.name
+            )
+        )
     sort_columns = {
         "name": func.lower(c.c.name),
         "organization": func.lower(func.coalesce(o.c.name, "")),
@@ -56,16 +63,21 @@ def contacts_of_organization(conn: Connection, org_id: int) -> list[dict]:
 def insert_contact(conn: Connection, values: dict) -> int:
     data = {k: values.get(k) for k in FIELDS}
     data["status"] = data["status"] or "lead"
-    return conn.execute(insert(c).values(**data, **stamps())).inserted_primary_key[0]
+    query = insert(c).values(**data, **stamps()).returning(c.c.id)
+    return conn.execute(query).scalar_one()
 
 
 def update_contact(conn: Connection, contact_id: int, values: dict) -> None:
     data = {k: values[k] for k in FIELDS if k in values}
-    conn.execute(update(c).where(c.c.id == contact_id).values(**data, **stamps(new=False)))
+    conn.execute(
+        update(c).where(c.c.id == contact_id).values(**data, **stamps(new=False))
+    )
 
 
 def set_status(conn: Connection, contact_id: int, status: str) -> None:
-    conn.execute(update(c).where(c.c.id == contact_id).values(status=status, **stamps(new=False)))
+    conn.execute(
+        update(c).where(c.c.id == contact_id).values(status=status, **stamps(new=False))
+    )
 
 
 def delete_contact(conn: Connection, contact_id: int) -> None:
@@ -78,18 +90,28 @@ def exists(conn: Connection, contact_id: int) -> bool:
 
 def delete_impact(conn: Connection, contact_id: int) -> dict:
     return {
-        "deals": conn.execute(select(func.count()).where(deals.c.contact_id == contact_id)).scalar_one(),
+        "deals": conn.execute(
+            select(func.count()).where(deals.c.contact_id == contact_id)
+        ).scalar_one(),
         "activities_deleted": conn.execute(
-            select(func.count()).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))
+            select(func.count()).where(
+                activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)
+            )
         ).scalar_one(),
         "activities_kept": conn.execute(
-            select(func.count()).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_not(None))
+            select(func.count()).where(
+                activities.c.contact_id == contact_id, activities.c.deal_id.is_not(None)
+            )
         ).scalar_one(),
     }
 
 
 def unlink_deals(conn: Connection, contact_id: int) -> None:
-    conn.execute(update(deals).where(deals.c.contact_id == contact_id).values(contact_id=None, **stamps(new=False)))
+    conn.execute(
+        update(deals)
+        .where(deals.c.contact_id == contact_id)
+        .values(contact_id=None, **stamps(new=False))
+    )
 
 
 def lookup(
@@ -110,7 +132,9 @@ def lookup(
         else_=2,
     )
     query = (
-        select(c.c.id, c.c.name, c.c.organization_id, o.c.name.label("organization_name"))
+        select(
+            c.c.id, c.c.name, c.c.organization_id, o.c.name.label("organization_name")
+        )
         .select_from(c.outerjoin(o, c.c.organization_id == o.c.id))
         .order_by(group, func.lower(c.c.name), c.c.id)
         .limit(limit)

@@ -1,4 +1,10 @@
-import { Building2, CircleDollarSign, Columns3, LayoutDashboard, Users } from "lucide-react";
+import {
+  Building2,
+  CircleDollarSign,
+  Columns3,
+  LayoutDashboard,
+  Users,
+} from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 
 const LINKS = [
@@ -16,7 +22,12 @@ export function IconRail() {
         A
       </Link>
       {LINKS.map(({ to, label, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+        >
           <Icon size={21} strokeWidth={1.8} aria-hidden />
           <span>{label}</span>
         </NavLink>

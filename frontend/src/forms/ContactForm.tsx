@@ -19,7 +19,10 @@ interface Props {
   onSaved?: (contact: Contact) => void;
 }
 
-function toValues(contact?: ContactRow | null, organization?: Ref | null): ContactValues {
+function toValues(
+  contact?: ContactRow | null,
+  organization?: Ref | null,
+): ContactValues {
   return {
     name: contact?.name ?? "",
     email: contact?.email ?? "",
@@ -30,13 +33,20 @@ function toValues(contact?: ContactRow | null, organization?: Ref | null): Conta
   };
 }
 
-export function ContactForm({ open, onOpenChange, contact, organization, onSaved }: Props) {
+export function ContactForm({
+  open,
+  onOpenChange,
+  contact,
+  organization,
+  onSaved,
+}: Props) {
   const save = useSaveContact();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, control, handleSubmit, reset, setError, formState } = useForm<ContactValues>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: toValues(contact, organization),
-  });
+  const { register, control, handleSubmit, reset, setError, formState } =
+    useForm<ContactValues>({
+      resolver: zodResolver(contactSchema),
+      defaultValues: toValues(contact, organization),
+    });
   const errors = formState.errors;
 
   useOnOpen(open, () => {
@@ -61,7 +71,16 @@ export function ContactForm({ open, onOpenChange, contact, organization, onSaved
       onOpenChange(false);
       onSaved?.(saved);
     } catch (error) {
-      setFormError(applyServerErrors(error, setError, ["name", "email", "phone", "job_title", "organization", "status"]));
+      setFormError(
+        applyServerErrors(error, setError, [
+          "name",
+          "email",
+          "phone",
+          "job_title",
+          "organization",
+          "status",
+        ]),
+      );
     }
   });
 
@@ -76,21 +95,50 @@ export function ContactForm({ open, onOpenChange, contact, organization, onSaved
       formError={formError}
     >
       <Field id="contact-name" label="Name" error={errors.name?.message}>
-        <input className="input" autoComplete="off" {...describe("contact-name", errors.name?.message)} {...register("name")} />
+        <input
+          className="input"
+          autoComplete="off"
+          {...describe("contact-name", errors.name?.message)}
+          {...register("name")}
+        />
       </Field>
       <div className="row-2">
         <Field id="contact-email" label="Email" error={errors.email?.message}>
-          <input className="input" type="email" placeholder="name@company.com" {...describe("contact-email", errors.email?.message)} {...register("email")} />
+          <input
+            className="input"
+            type="email"
+            placeholder="name@company.com"
+            {...describe("contact-email", errors.email?.message)}
+            {...register("email")}
+          />
         </Field>
         <Field id="contact-phone" label="Phone" error={errors.phone?.message}>
-          <input className="input" type="tel" {...describe("contact-phone", errors.phone?.message)} {...register("phone")} />
+          <input
+            className="input"
+            type="tel"
+            {...describe("contact-phone", errors.phone?.message)}
+            {...register("phone")}
+          />
         </Field>
       </div>
-      <Field id="contact-title" label="Job title" error={errors.job_title?.message}>
-        <input className="input" {...describe("contact-title", errors.job_title?.message)} {...register("job_title")} />
+      <Field
+        id="contact-title"
+        label="Job title"
+        error={errors.job_title?.message}
+      >
+        <input
+          className="input"
+          {...describe("contact-title", errors.job_title?.message)}
+          {...register("job_title")}
+        />
       </Field>
       <div className="row-2">
-        <Field id="contact-org" label="Organization" error={errors.organization?.message} asGroup>
+        <Field
+          id="contact-org"
+          label="Organization"
+          error={errors.organization?.message}
+          asGroup
+        >
           <Controller
             control={control}
             name="organization"
@@ -108,8 +156,16 @@ export function ContactForm({ open, onOpenChange, contact, organization, onSaved
             )}
           />
         </Field>
-        <Field id="contact-status" label="Status" error={errors.status?.message}>
-          <select className="select" {...describe("contact-status", errors.status?.message)} {...register("status")}>
+        <Field
+          id="contact-status"
+          label="Status"
+          error={errors.status?.message}
+        >
+          <select
+            className="select"
+            {...describe("contact-status", errors.status?.message)}
+            {...register("status")}
+          >
             {STATUSES.map((s) => (
               <option key={s.key} value={s.key}>
                 {s.label}

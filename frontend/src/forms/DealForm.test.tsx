@@ -24,9 +24,16 @@ const deal: Deal = {
 };
 
 function renderForm() {
-  const calls = mockApi({ "PUT /deals/12": (_url: string, init?: RequestInit) => ({ ...deal, ...JSON.parse(String(init?.body)) }) });
+  const calls = mockApi({
+    "PUT /deals/12": (_url: string, init?: RequestInit) => ({
+      ...deal,
+      ...JSON.parse(String(init?.body)),
+    }),
+  });
   const onOpenChange = vi.fn();
-  renderWithProviders(<DealForm open onOpenChange={onOpenChange} deal={deal} />);
+  renderWithProviders(
+    <DealForm open onOpenChange={onOpenChange} deal={deal} />,
+  );
   return { calls, onOpenChange };
 }
 
@@ -48,13 +55,18 @@ test("changing the stage fills in its probability (Concern 9)", async () => {
 
 test("a probability typed after the stage change is what's saved", async () => {
   const { calls, onOpenChange } = renderForm();
-  await userEvent.selectOptions(await screen.findByLabelText("Stage"), "negotiation");
+  await userEvent.selectOptions(
+    await screen.findByLabelText("Stage"),
+    "negotiation",
+  );
   const probability = screen.getByLabelText("Probability of close");
   await userEvent.clear(probability);
   await userEvent.type(probability, "60");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-  await waitFor(() => expect(calls.find((c) => c.method === "PUT")).toBeDefined());
+  await waitFor(() =>
+    expect(calls.find((c) => c.method === "PUT")).toBeDefined(),
+  );
   expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
     name: "Route planning licences",
     organization_id: 3,
@@ -75,7 +87,9 @@ test("bad values are caught before anything is sent", async () => {
   await userEvent.clear(screen.getByLabelText("Value"));
   await userEvent.type(screen.getByLabelText("Value"), "-1");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  expect(await screen.findByText("Enter a probability from 0 to 100.")).toBeInTheDocument();
+  expect(
+    await screen.findByText("Enter a probability from 0 to 100."),
+  ).toBeInTheDocument();
   expect(screen.getByText("Enter a value of 0 or more.")).toBeInTheDocument();
   expect(calls.filter((c) => c.method === "PUT")).toEqual([]);
 });

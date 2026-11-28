@@ -13,12 +13,21 @@ const LANES = [
 ] as const;
 
 /** Open follow-ups in three lanes, overdue first, each with Done and a link to its record (R44). */
-export function FollowUpLanes({ followUps, today }: { followUps: Dashboard["follow_ups"]; today: string }) {
+export function FollowUpLanes({
+  followUps,
+  today,
+}: {
+  followUps: Dashboard["follow_ups"];
+  today: string;
+}) {
   const markDone = useMarkDone();
   const toast = useToast();
 
   function done(item: Activity) {
-    markDone.mutate({ id: item.id, done: true }, { onError: (error) => toast.fail(errorMessage(error)) });
+    markDone.mutate(
+      { id: item.id, done: true },
+      { onError: (error) => toast.fail(errorMessage(error)) },
+    );
   }
 
   return (
@@ -33,22 +42,48 @@ export function FollowUpLanes({ followUps, today }: { followUps: Dashboard["foll
         {LANES.map((lane) => {
           const items = followUps[lane.key];
           return (
-            <section key={lane.key} className={`lane ${lane.key}`} aria-label={lane.title} data-testid={`lane-${lane.key}`}>
+            <section
+              key={lane.key}
+              className={`lane ${lane.key}`}
+              aria-label={lane.title}
+              data-testid={`lane-${lane.key}`}
+            >
               <h3>
                 {lane.title} <span className="c">{items.length}</span>
               </h3>
-              {items.length === 0 ? <div className="empty">{lane.empty}</div> : null}
+              {items.length === 0 ? (
+                <div className="empty">{lane.empty}</div>
+              ) : null}
               {items.map((item) => (
                 <article className="fc" key={item.id}>
                   <div className="t">{item.description}</div>
                   <div className="m">
-                    {item.contact ? <Link to={`/contacts/${item.contact.id}`}>{item.contact.name}</Link> : null}
+                    {item.contact ? (
+                      <Link to={`/contacts/${item.contact.id}`}>
+                        {item.contact.name}
+                      </Link>
+                    ) : null}
                     {item.contact && item.deal ? " · " : null}
-                    {item.deal ? <Link to={`/deals/${item.deal.id}`}>{item.deal.name}</Link> : null}
+                    {item.deal ? (
+                      <Link to={`/deals/${item.deal.id}`}>
+                        {item.deal.name}
+                      </Link>
+                    ) : null}
                   </div>
                   <div className="f">
-                    <span className="d">{followUpLabel(item.follow_up_state, item.follow_up_date, today)}</span>
-                    <button type="button" className="mark-done" onClick={() => done(item)} aria-label={`Mark "${item.description}" done`}>
+                    <span className="d">
+                      {followUpLabel(
+                        item.follow_up_state,
+                        item.follow_up_date,
+                        today,
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      className="mark-done"
+                      onClick={() => done(item)}
+                      aria-label={`Mark "${item.description}" done`}
+                    >
                       <Check size={13} aria-hidden /> Done
                     </button>
                   </div>

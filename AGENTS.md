@@ -15,13 +15,18 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Install, run and test
 
-Needs Node 24 or later, uv, and Google Chrome (for the end-to-end tests).
+Needs Node 24 or later, uv, Google Chrome (for the end-to-end tests) and gitleaks (for `npm run check`; `winget install gitleaks` on Windows, `brew install gitleaks` on a Mac).
 
 - `npm install` and `uv sync`: install everything (again after pulling or switching branches)
 - `npm run dev`: starts the API on http://127.0.0.1:8000 and the app on http://localhost:5173
 - `npm run seed`: empties `data/accountable.db` and loads the sample data again
-- `npm test`: Vitest, then pytest, then Playwright; fails if any test fails
+- `npm test`: Vitest, then pytest, then Playwright; fails if any test fails or unit test coverage is under 80%
 - `npm run test:web`, `npm run test:api`, `npm run test:e2e`: one runner at a time
+- `npm run check`: every check, and what to run before calling a change done: Prettier and ESLint, ruff format and ruff check, complexity of at most 15 per function, tsc and ty, gitleaks, then `npm test`. It fails if any of them fails.
+- `npm run check:quick`: the same without the end-to-end tests
+- `npm run format`: fixes the formatting (Prettier and ruff format)
+
+Don't weaken a check to make it pass (a rule turned off, a lower threshold, a disable comment, a wider gitleaks allowlist) without asking first.
 
 The end-to-end tests start their own servers on ports 8100 and 5180 with their own database (`e2e/.tmp/e2e.db`), so they can run while `npm run dev` is running and never touch your data.
 

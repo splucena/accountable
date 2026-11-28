@@ -20,7 +20,10 @@ def _editable(conn, activity_id: int) -> dict:
 
 
 def _read(conn, activity_id: int) -> dict:
-    return activity_out(activities.get_activity(conn, activity_id), clock.today())
+    activity = activities.get_activity(conn, activity_id)
+    if activity is None:
+        raise not_found("activity")
+    return activity_out(activity, clock.today())
 
 
 @router.post("", status_code=201)

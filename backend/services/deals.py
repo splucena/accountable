@@ -16,17 +16,37 @@ from sqlalchemy import Connection
 from backend import clock
 from backend.db import activities, contacts
 from backend.db import deals as deal_queries
-from backend.domain.stages import PROBABILITY, STATUS_LABELS, funnel_rank, is_closed, label
+from backend.domain.stages import (
+    PROBABILITY,
+    STATUS_LABELS,
+    funnel_rank,
+    is_closed,
+    label,
+)
 from backend.services import positions
 
-DEAL_FIELDS = ("name", "organization_id", "contact_id", "stage", "value_cents", "probability", "close_date")
+DEAL_FIELDS = (
+    "name",
+    "organization_id",
+    "contact_id",
+    "stage",
+    "value_cents",
+    "probability",
+    "close_date",
+)
 
 
 class DealNotFound(LookupError):
     pass
 
 
-def _log(conn: Connection, description: str, *, deal_id: int | None = None, contact_id: int | None = None) -> None:
+def _log(
+    conn: Connection,
+    description: str,
+    *,
+    deal_id: int | None = None,
+    contact_id: int | None = None,
+) -> None:
     activities.insert_activity(
         conn,
         {
@@ -50,7 +70,11 @@ def _make_customer(conn: Connection, contact_id: int | None, deal_name: str) -> 
         return
     contacts.set_status(conn, contact_id, "customer")
     old = STATUS_LABELS.get(contact["status"], contact["status"])
-    _log(conn, f"Status changed from {old} to Customer, after {deal_name} was won", contact_id=contact_id)
+    _log(
+        conn,
+        f"Status changed from {old} to Customer, after {deal_name} was won",
+        contact_id=contact_id,
+    )
 
 
 def _stage_change(old: dict, new_stage: str, probability: int | None) -> dict:
@@ -59,7 +83,9 @@ def _stage_change(old: dict, new_stage: str, probability: int | None) -> dict:
         "stage": new_stage,
         "probability": PROBABILITY[new_stage] if probability is None else probability,
     }
-    if new_stage != "lost" and funnel_rank(new_stage) > funnel_rank(old["furthest_stage"]):
+    if new_stage != "lost" and funnel_rank(new_stage) > funnel_rank(
+        old["furthest_stage"]
+    ):
         changes["furthest_stage"] = new_stage
     if new_stage == "lost":
         changes["lost_from_stage"] = old["stage"]
@@ -103,7 +129,11 @@ def update_deal(conn: Connection, deal_id: int, values: dict) -> None:
     old = deal_queries.get_deal(conn, deal_id)
     if old is None:
         raise DealNotFound(deal_id)
-    changes = {k: values[k] for k in DEAL_FIELDS if k in values and k not in ("stage", "probability")}
+    changes = {
+        k: values[k]
+        for k in DEAL_FIELDS
+        if k in values and k not in ("stage", "probability")
+    }
     new_stage = values.get("stage") or old["stage"]
     probability = values.get("probability")
     if new_stage != old["stage"]:
@@ -112,25 +142,39 @@ def update_deal(conn: Connection, deal_id: int, values: dict) -> None:
         if "close_date" in changes and changes["close_date"] != old["close_date"]:
             stage_changes.pop("close_date", None)
         changes.update(stage_changes)
-        changes["position"] = positions.top_position(conn, new_stage, exclude_id=deal_id)
+        changes["position"] = positions.top_position(
+            conn, new_stage, exclude_id=deal_id
+        )
     elif probability is not None:
         changes["probability"] = probability
     deal_queries.update_deal(conn, deal_id, changes)
     if new_stage != old["stage"]:
         name = changes.get("name", old["name"])
-        _log(conn, f"Moved from {label(old['stage'])} to {label(new_stage)}", deal_id=deal_id)
+        _log(
+            conn,
+            f"Moved from {label(old['stage'])} to {label(new_stage)}",
+            deal_id=deal_id,
+        )
         if new_stage == "won":
             _make_customer(conn, changes.get("contact_id", old["contact_id"]), name)
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None) -> None:
+def move_deal(
+    conn: Connection,
+    deal_id: int,
+    stage: str,
+    before_id: int | None,
+    after_id: int | None,
+) -> None:
     """Drop a card on the board (R33). Within its own column only its place changes."""
     old = deal_queries.get_deal(conn, deal_id)
     if old is None:
         raise DealNotFound(deal_id)
     if stage != old["stage"]:
         deal_queries.update_deal(conn, deal_id, _stage_change(old, stage, None))
-        _log(conn, f"Moved from {label(old['stage'])} to {label(stage)}", deal_id=deal_id)
+        _log(
+            conn, f"Moved from {label(old['stage'])} to {label(stage)}", deal_id=deal_id
+        )
         if stage == "won":
             _make_customer(conn, old["contact_id"], old["name"])
     positions.place(conn, deal_id, stage, before_id, after_id)

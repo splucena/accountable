@@ -1,0 +1,11 @@
+# gitleaks' default rules, plus what npm run check may skip.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Installed dependencies, and the git-ignored .env where local keys belong"
+paths = [
+  '''^\.env$''',
+  '''^\.venv/''',
+  '''(^|/)node_modules/''',
+]

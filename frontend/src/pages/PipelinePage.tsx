@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { useToast } from "../components/Toasts";
@@ -21,7 +25,8 @@ export function PipelinePage() {
 
   const pipeline = useQuery({
     queryKey: key,
-    queryFn: () => api.get<Pipeline>(`/pipeline${showingAll ? "?all=true" : ""}`),
+    queryFn: () =>
+      api.get<Pipeline>(`/pipeline${showingAll ? "?all=true" : ""}`),
     placeholderData: keepPreviousData,
   });
 
@@ -42,9 +47,15 @@ export function PipelinePage() {
         onError: (error) => {
           // Only this card goes back; anything dropped since stays where it was put.
           const now = client.getQueryData<Pipeline>(key);
-          if (now) client.setQueryData(key, undoMove(now, found.card, found.stage, found.index));
+          if (now)
+            client.setQueryData(
+              key,
+              undoMove(now, found.card, found.stage, found.index),
+            );
           void client.invalidateQueries({ queryKey: ["pipeline"] });
-          toast.fail(`${found.card.name} couldn't be moved, so it's back where it was. ${errorMessage(error)}`);
+          toast.fail(
+            `${found.card.name} couldn't be moved, so it's back where it was. ${errorMessage(error)}`,
+          );
         },
       },
     );
@@ -56,7 +67,11 @@ export function PipelinePage() {
         title="Pipeline"
         subtitle="Drag cards between stages, or up and down to reorder"
         actions={
-          <button type="button" className="btn primary" onClick={() => setAdding("new")}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setAdding("new")}
+          >
             <Plus size={16} aria-hidden /> Add deal
           </button>
         }
@@ -79,7 +94,11 @@ export function PipelinePage() {
       ) : (
         <p className="muted">Loading…</p>
       )}
-      <DealForm open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} stage={adding ?? "new"} />
+      <DealForm
+        open={adding !== null}
+        onOpenChange={(open) => !open && setAdding(null)}
+        stage={adding ?? "new"}
+      />
     </>
   );
 }

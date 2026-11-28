@@ -17,13 +17,26 @@ interface Props {
  * A form in a dialog (R24): the first field has focus when it opens, Enter submits,
  * Escape closes without saving, and focus goes back to whatever opened it.
  */
-export function FormDialog({ open, onOpenChange, title, submitLabel, onSubmit, saving, formError, children }: Props) {
+export function FormDialog({
+  open,
+  onOpenChange,
+  title,
+  submitLabel,
+  onSubmit,
+  saving,
+  formError,
+  children,
+}: Props) {
   const focus = useReturnFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog" aria-describedby={undefined} {...focus}>
+        <Dialog.Content
+          className="dialog"
+          aria-describedby={undefined}
+          {...focus}
+        >
           <Dialog.Title>{title}</Dialog.Title>
           <form className="form" onSubmit={onSubmit} noValidate>
             {formError ? (

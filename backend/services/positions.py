@@ -18,10 +18,8 @@ class PlacementError(ValueError):
 
 def position_between(above: int | None, below: int | None) -> int | None:
     """A position between two neighbours, or None when there's no gap left."""
-    if above is None and below is None:
-        return GAP
     if above is None:
-        return below - GAP
+        return GAP if below is None else below - GAP
     if below is None:
         return above + GAP
     if below - above >= 2:
@@ -40,7 +38,9 @@ def top_position(conn: Connection, stage: str, exclude_id: int | None = None) ->
     return GAP if smallest is None else smallest - GAP
 
 
-def _insert_index(cards: list[tuple[int, int]], before_id: int | None, after_id: int | None) -> int:
+def _insert_index(
+    cards: list[tuple[int, int]], before_id: int | None, after_id: int | None
+) -> int:
     ids = [card_id for card_id, _ in cards]
     for named in (before_id, after_id):
         if named is not None and named not in ids:
@@ -52,7 +52,13 @@ def _insert_index(cards: list[tuple[int, int]], before_id: int | None, after_id:
     return 0
 
 
-def place(conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None) -> int:
+def place(
+    conn: Connection,
+    deal_id: int,
+    stage: str,
+    before_id: int | None,
+    after_id: int | None,
+) -> int:
     """Put a deal in `stage` just below `before_id` (or just above `after_id`).
 
     With neither, the deal goes to the top. Returns the new position.
@@ -67,9 +73,12 @@ def place(conn: Connection, deal_id: int, stage: str, before_id: int | None, aft
 
     position = position_between(*neighbours())
     if position is None:
-        for card_id, new_position in renumbered([card_id for card_id, _ in cards]).items():
+        for card_id, new_position in renumbered(
+            [card_id for card_id, _ in cards]
+        ).items():
             deal_queries.set_position(conn, card_id, new_position)
         cards = deal_queries.column_cards(conn, stage, exclude_id=deal_id)
         position = position_between(*neighbours())
+        assert position is not None  # renumbering leaves a gap between every card
     deal_queries.set_position(conn, deal_id, position)
     return position

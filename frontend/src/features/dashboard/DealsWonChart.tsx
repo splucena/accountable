@@ -1,4 +1,14 @@
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { monthName } from "../../lib/format";
 import type { Dashboard } from "../../lib/types";
 
@@ -20,14 +30,39 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
           <small>in 12 months</small>
         </div>
       </div>
-      <div style={{ height: 290, marginTop: 14 }} data-testid="deals-won-chart" role="img" aria-label="Deals won per month">
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 520, height: 290 }}>
-          <BarChart data={data} margin={{ top: 22, right: 4, bottom: 0, left: -18 }}>
-            <CartesianGrid stroke="#EEF2F3" vertical={false} strokeDasharray="2 4" />
-            <XAxis dataKey="label" tick={{ fill: "#5E747C", fontSize: 12 }} axisLine={false} tickLine={false} />
+      <div
+        style={{ height: 290, marginTop: 14 }}
+        data-testid="deals-won-chart"
+        role="img"
+        aria-label="Deals won per month"
+      >
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          initialDimension={{ width: 520, height: 290 }}
+        >
+          <BarChart
+            data={data}
+            margin={{ top: 22, right: 4, bottom: 0, left: -18 }}
+          >
+            <CartesianGrid
+              stroke="#EEF2F3"
+              vertical={false}
+              strokeDasharray="2 4"
+            />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "#5E747C", fontSize: 12 }}
+              axisLine={false}
+              tickLine={false}
+            />
             <YAxis
               allowDecimals={false}
-              tick={{ fill: "#5E747C", fontSize: 11, fontFamily: "JetBrains Mono" }}
+              tick={{
+                fill: "#5E747C",
+                fontSize: 11,
+                fontFamily: "JetBrains Mono",
+              }}
               axisLine={false}
               tickLine={false}
             />
@@ -41,11 +76,25 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
                 ) : null
               }
             />
-            <Bar dataKey="deals" radius={[6, 6, 0, 0]} isAnimationActive={false} maxBarSize={30}>
+            <Bar
+              dataKey="deals"
+              radius={[6, 6, 0, 0]}
+              isAnimationActive={false}
+              maxBarSize={30}
+            >
               {data.map((m, i) => (
                 <Cell key={m.month} fill={i === last ? "#06D6A0" : "#CDD8DB"} />
               ))}
-              <LabelList dataKey="deals" position="top" style={{ fill: "#073B4C", fontSize: 12, fontFamily: "JetBrains Mono", fontWeight: 600 }} />
+              <LabelList
+                dataKey="deals"
+                position="top"
+                style={{
+                  fill: "#073B4C",
+                  fontSize: 12,
+                  fontFamily: "JetBrains Mono",
+                  fontWeight: 600,
+                }}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

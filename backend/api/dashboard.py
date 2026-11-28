@@ -29,7 +29,11 @@ def read_dashboard(conn: Conn) -> dict:
             "deals_won_last_month": figures["deals_won_last_month"],
         },
         "months": [
-            {"month": m["month"], "revenue": to_dollars(m["revenue_cents"]), "deals": m["deals"]}
+            {
+                "month": m["month"],
+                "revenue": to_dollars(m["revenue_cents"]),
+                "deals": m["deals"],
+            }
             for m in dashboard.won_by_month(conn, today)
         ],
         "pipeline": [
@@ -42,10 +46,20 @@ def read_dashboard(conn: Conn) -> dict:
             }
             for s in figures["pipeline"]
         ],
-        "funnel": [{"stage": f["stage"], "value": to_dollars(f["value_cents"])} for f in funnel],
-        "lost": [{"stage": item["stage"], "value": to_dollars(item["value_cents"]), "count": item["count"]} for item in lost],
+        "funnel": [
+            {"stage": f["stage"], "value": to_dollars(f["value_cents"])} for f in funnel
+        ],
+        "lost": [
+            {
+                "stage": item["stage"],
+                "value": to_dollars(item["value_cents"]),
+                "count": item["count"],
+            }
+            for item in lost
+        ],
         "recent": [activity_out(a, today) for a in dashboard.recent_activity(conn)],
         "follow_ups": {
-            state: [f for f in follow_ups if f["follow_up_state"] == state] for state in ("overdue", "today", "upcoming")
+            state: [f for f in follow_ups if f["follow_up_state"] == state]
+            for state in ("overdue", "today", "upcoming")
         },
     }

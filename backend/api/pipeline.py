@@ -36,7 +36,9 @@ def read_pipeline(conn: Conn, all: bool = False) -> dict:
         "open": {
             "count": sum(c["count"] for c in open_columns),
             "value": to_dollars(sum(c["value_cents"] for c in open_columns)),
-            "expected": to_dollars(pipeline.weighted_to_cents(sum(c["weighted"] for c in open_columns))),
+            "expected": to_dollars(
+                pipeline.weighted_to_cents(sum(c["weighted"] for c in open_columns))
+            ),
             "late_count": pipeline.late_count(conn, today),
         },
     }

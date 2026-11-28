@@ -23,11 +23,19 @@ export function Funnel({ data }: { data: Dashboard }) {
       <div className="head-line">
         <div>
           <h2 id="funnel-title">Sales funnel</h2>
-          <p className="note">Value of deals created in the last 12 months that reached each stage</p>
+          <p className="note">
+            Value of deals created in the last 12 months that reached each stage
+          </p>
         </div>
       </div>
       <div className="funnel-wrap">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" role="img" aria-label="Sales funnel" data-testid="funnel">
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          width="100%"
+          role="img"
+          aria-label="Sales funnel"
+          data-testid="funnel"
+        >
           {bands.map((band, i) => {
             const info = stageInfo(band.stage);
             const w = width(band.value);
@@ -41,13 +49,34 @@ export function Funnel({ data }: { data: Dashboard }) {
                   d={`M${CENTRE - w / 2},${y + 2} L${CENTRE + w / 2},${y + 2} L${CENTRE + next / 2},${y + step - 2} L${CENTRE - next / 2},${y + step - 2} Z`}
                   fill={info.fill}
                 />
-                <text x={CENTRE} y={y + step / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="600" fill={info.ink} fontFamily="Instrument Sans">
+                <text
+                  x={CENTRE}
+                  y={y + step / 2 + 5}
+                  textAnchor="middle"
+                  fontSize="14"
+                  fontWeight="600"
+                  fill={info.ink}
+                  fontFamily="Instrument Sans"
+                >
                   {info.label}
                 </text>
-                <text x={320} y={y + step / 2} fontFamily="JetBrains Mono" fontSize="15" fontWeight="600" fill="#073B4C">
+                <text
+                  x={320}
+                  y={y + step / 2}
+                  fontFamily="JetBrains Mono"
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#073B4C"
+                >
                   {moneyShort(band.value)}
                 </text>
-                <text x={320} y={y + step / 2 + 17} fontSize="12" fill="#5E747C" fontFamily="Instrument Sans">
+                <text
+                  x={320}
+                  y={y + step / 2 + 17}
+                  fontSize="12"
+                  fill="#5E747C"
+                  fontFamily="Instrument Sans"
+                >
                   {i === 0 ? "100% of new" : `${share}% of new`}
                 </text>
               </g>

@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { change, day, followUpLabel, money, moneyShort, monthName, percent, when } from "./format";
+import {
+  change,
+  day,
+  followUpLabel,
+  money,
+  moneyShort,
+  monthName,
+  percent,
+  when,
+} from "./format";
 
 describe("money", () => {
   test("always shows the currency, with cents only when there are any", () => {

@@ -3,8 +3,10 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 
-def to_cents(dollars: float | int | str | Decimal) -> int:
-    return int((Decimal(str(dollars)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+def to_cents(dollars: float | str | Decimal) -> int:
+    return int(
+        (Decimal(str(dollars)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    )
 
 
 def to_dollars(cents: int) -> float:
@@ -15,4 +17,8 @@ def to_dollars(cents: int) -> float:
 
 def expected_cents(value_cents: int, probability: int) -> int:
     """Value times probability, rounded to the cent."""
-    return int((Decimal(value_cents) * probability / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return int(
+        (Decimal(value_cents) * probability / 100).quantize(
+            Decimal(1), rounding=ROUND_HALF_UP
+        )
+    )

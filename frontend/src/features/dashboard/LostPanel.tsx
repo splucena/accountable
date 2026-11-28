@@ -16,7 +16,11 @@ export function LostPanel({ lost }: { lost: Dashboard["lost"] }) {
         <div className="r" key={l.stage}>
           <span>At {stageInfo(l.stage).label}</span>
           <span title={money(l.value)}>{moneyShort(l.value)}</span>
-          <i style={{ width: `${Math.max((l.value / largest) * 100, l.value ? 4 : 0)}%` }} />
+          <i
+            style={{
+              width: `${Math.max((l.value / largest) * 100, l.value ? 4 : 0)}%`,
+            }}
+          />
         </div>
       ))}
     </div>
