@@ -22,11 +22,13 @@
     "check:quick": "npm run lint && npm run typecheck && npm run secrets && npm run test:web && npm run test:api",
     "lint": "npm run lint --workspace frontend && uv run ruff format --check && uv run ruff check",
     "typecheck": "npm run typecheck --workspace frontend && uv run ty check",
-    "secrets": "gitleaks git --log-opts=--all --redact --no-banner && gitleaks dir . --redact --no-banner",
-    "format": "npm run format --workspace frontend && uv run ruff format"
+    "secrets": "node scripts/gitleaks.mjs git --log-opts=--all --redact --no-banner && node scripts/gitleaks.mjs dir . --redact --no-banner",
+    "format": "npm run format --workspace frontend && uv run ruff format",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "lefthook": "^2.2.4"
   }
 }

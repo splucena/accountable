@@ -26,6 +26,12 @@ Needs Node 24 or later, uv, Google Chrome (for the end-to-end tests) and gitleak
 - `npm run check:quick`: the same without the end-to-end tests
 - `npm run format`: fixes the formatting (Prettier and ruff format)
 
+## Hooks
+
+- **Before each commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs lint, types and gitleaks on what's staged. No tests, so it stays quick.
+- **When Claude Code finishes a turn** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick`. If it fails, the output comes back to fix, once; after that the turn can end, with a warning if it still fails.
+- **Before Claude Code changes a file or runs a command** (`.claude/hooks/protect-env.mjs`): refuses any edit to `.env` (or `.env.local` and the like, but not `.env.example`), including any shell command that names it. The person edits `.env` themselves.
+
 Don't weaken a check to make it pass (a rule turned off, a lower threshold, a disable comment, a wider gitleaks allowlist) without asking first.
 
 The end-to-end tests start their own servers on ports 8100 and 5180 with their own database (`e2e/.tmp/e2e.db`), so they can run while `npm run dev` is running and never touch your data.

@@ -14,6 +14,7 @@ You need Node 24 or later (Node 26 LTS is installed), uv, and Google Chrome for 
 
 ## Done
 
+- **Feedback hooks** (branch `harness`): a lefthook pre-commit hook (format the staged files, then lint, types and gitleaks), a Claude Code Stop hook that runs `npm run check:quick` and hands a failure back once, and a Claude Code hook that refuses edits to `.env`. `scripts/gitleaks.mjs` runs gitleaks for `npm run secrets` and the pre-commit hook, and says how to install it when it's missing.
 - **Enforced standards** (branch `harness`): `npm run check`, `npm run check:quick` and `npm run format`. Prettier, ESLint (recommended JavaScript, TypeScript, React Hooks and jsx-a11y rules), ruff, a complexity limit of 15, tsc, ty, gitleaks and 80% unit test coverage. What the checks found was fixed rather than switched off:
   - TypeScript went from 7 to 6.0, because typescript-eslint doesn't support TypeScript 7 yet (it has no JavaScript API). ESLint is 9, because eslint-plugin-jsx-a11y doesn't support 10 yet.
   - React Hooks: refs written during render became `useEffectEvent`, effects that only set state were removed, `watch` became `useWatch`. In the searchable select, Enter before the results arrive now fetches the matches for what was typed and picks the first, instead of waiting in an effect.
