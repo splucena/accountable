@@ -7,6 +7,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/spec.md`: read this first. It describes the whole product as it stands today: the problem, the rules, the requirements (R1 to R49) and the design. A change updates it on its branch.
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, holding its `intent.md` (what the change is for) and `plan.md` (how it's built). Read only the current change's folder, the one for the branch you're on. The other folders are history: they may be out of date, and `docs/spec.md` overrides them.
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the coding standards. Follow them in every change.
 - `docs/REVIEW.md`: the review policy
 - `docs/STATUS.md`: what's done so far
 
