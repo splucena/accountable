@@ -19,7 +19,7 @@ Deploying: connect the repo in Render, which reads `render.yaml`, and enter the 
 ## Done
 
 - **Sign-in, search, user menu and dark theme** (`docs/changes/multi-user/plan.md`, all three phases, branch `multi-user`):
-  - **Sign-in (R50 to R57):** Supabase Auth with email and password through `@supabase/auth-js`; the session is kept in the browser and renewed. The backend checks every `/api` request's token against the project's public signing keys (fetched once, kept in memory) and takes the person from the token alone. Test mode swaps in a test sign-in, so the tests, CI and ui-check never reach Supabase.
+  - **Sign-in (R50 to R57):** Supabase Auth with email and password through `@supabase/auth-js`; the session is kept in the browser and renewed. The backend checks every `/api` request's token against the project's public signing keys (kept in memory, fetched again at most once a minute) and takes the person from the token alone. Test mode swaps in a test sign-in, so the tests, CI and ui-check never reach Supabase.
   - **Who added it (R56, R72):** a `users` table, and `created_by` and `updated_by` on the four record tables, set from the token by every write, including the ones the app makes for the person. Record pages say "Added by … on …" and "Last changed by … on …"; timeline entries say "by …"; the sample data says "Sample data".
   - **Postgres and migrations (R3, R4, R68):** SQLAlchemy on Postgres through psycopg, with one Alembic baseline migration that runs at start-up on Postgres and SQLite; a database with no tables gets the sample data.
   - **Deployment (R66 to R71):** FastAPI serves the built frontend and the API from one address; `render.yaml`, `.env.example`, `npm run build`, `npm start`, `npm run dev:test`.
@@ -71,10 +71,15 @@ Deploying: connect the repo in Render, which reads `render.yaml`, and enter the 
 - **`.page-head` styles stay** for `PageHeader` shown without a top bar (in a test).
 - **Postgres is not tested automatically.** Everything automated runs on SQLite; the Supabase gates below are by hand.
 
+### Review fixes
+
+- **Fetching the signing keys is rate-limited.** A token's key ID is read before the token is checked, so a flood of made-up IDs made every request call Supabase. The keys are now fetched again at most once a minute, or five seconds after a failed fetch.
+- **The signed-in person's row is checked on every request.** The user cache skipped the check, so after `npm run seed` in another process emptied `users`, the next save failed its foreign key until a restart. `remember` now looks the row up by ID each time.
+
 ## Next
 
 - **The by-hand gates against Supabase**, which need your `.env` and a real user:
   - Phase 1: open `<SUPABASE_URL>/auth/v1/.well-known/jwks.json` and check it lists keys (if not, turn on the asymmetric signing keys); `npm run dev`, sign in as a real user, check the sample data loaded into Supabase, add a record and see "Added by" with your email; then `npm run build` and `npm start` and do the same on port 8000.
   - Phase 2: search against Supabase from the dashboard, a table and a record page, in capitals and with an accented name.
   - Phase 3: every screen, dialog and chart in both themes with the console open; ui-check against `npm run dev:test`; the first deploy to Render, signing in at its `onrender.com` address. Render's Python runtime may not have Node 24; if the build fails there, `render.yaml` needs to install Node first or move to a Docker runtime.
-- Review against `docs/REVIEW.md` with the reviewer agent, fix what it finds, then `docs/IMPROVE.md`, then the merge.
+- The merge into `main`. The review and `docs/IMPROVE.md` are done.

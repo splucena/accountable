@@ -1,4 +1,4 @@
-"""People are added the first time they appear, and the directory turns IDs into emails (R56)."""
+"""People are added when their row is missing, and the directory turns IDs into emails (R56)."""
 
 from sqlalchemy import delete, func, select
 

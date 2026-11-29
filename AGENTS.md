@@ -40,6 +40,10 @@ Don't weaken a check to make it pass (a rule turned off, a lower threshold, a di
 
 The end-to-end tests start their own servers on ports 8100 and 5180 with their own database (`e2e/.tmp/e2e.db`), so they can run while `npm run dev` is running and never touch your data.
 
+## Mistakes reviews have caught more than once
+
+- **A kept copy that's gone out of date.** Anything held on to (a cache in the backend, a snapshot in the query cache, a value saved before a request) can be changed underneath by another request, another tab or another process (`npm run seed`). Before acting on a kept copy, say what changes it and check it or work from the current state. In the MVP, undoing a failed card move restored a board saved before later moves. In multi-user, the user cache was trusted after `/api/test/reset` (caught by the end-to-end tests) and then `npm run seed` (caught by review) emptied the table.
+
 ## Where the code is
 
 - `backend/`: FastAPI. `db/` holds every query (SQLAlchemy Core, no raw SQL), `services/` the business rules (stage changes, board positions, deletes, follow-ups), `api/` the routes and request checks, `auth.py` the token check, `migrations/` the Alembic migrations, `static.py` the built frontend, `seed.py` the sample data, `clock.py` the one place that knows "today".

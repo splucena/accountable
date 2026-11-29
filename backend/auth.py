@@ -1,7 +1,7 @@
 """Checking the bearer token on every request (R53, R57).
 
 The token's signature is checked against the Supabase project's public signing
-keys, fetched once from `SUPABASE_URL` and kept in memory. The person comes from
+keys, fetched from `SUPABASE_URL` and kept in memory. The person comes from
 the token and nowhere else.
 """
 
