@@ -1,6 +1,6 @@
 """People are added the first time they appear, and the directory turns IDs into emails (R56)."""
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from backend.db import engine as db_engine
 from backend.db import users as user_queries
@@ -35,6 +35,14 @@ def test_a_changed_email_is_updated(engine):
     directory.remember(Person(id=JANE.id, email="jane.doe@example.com"))
     assert rows(engine) == [(JANE.id, "jane.doe@example.com")]
     assert directory.email_for(JANE.id) == "jane.doe@example.com"
+
+
+def test_a_person_is_added_again_after_another_process_empties_the_table(engine):
+    directory.remember(JANE)
+    with engine.begin() as conn:  # as `npm run seed` would, without clearing the cache
+        conn.execute(delete(users))
+    directory.remember(JANE)
+    assert rows(engine) == [(JANE.id, JANE.email)]
 
 
 def test_the_directory_reloads_for_an_id_it_does_not_know(engine):

@@ -6,6 +6,7 @@ the token and nowhere else.
 """
 
 import json
+import time
 import urllib.request
 import uuid
 from collections.abc import Callable
@@ -50,12 +51,28 @@ def fetch_jwks() -> dict[str, Any]:
 
 
 class SigningKeys:
-    """The keys by key ID, in memory; fetched again only when an ID is unknown."""
+    """The keys by key ID, in memory.
 
-    def __init__(self, fetch: Callable[[], dict[str, Any]] = fetch_jwks):
+    They're fetched again when a token names an ID that isn't held, but at most
+    once every `REFETCH_AFTER` seconds (`RETRY_AFTER` after a failed fetch). The
+    key ID comes from the token before it's checked, so without that limit anyone
+    could make every request call Supabase.
+    """
+
+    REFETCH_AFTER = 60.0
+    RETRY_AFTER = 5.0
+
+    def __init__(
+        self,
+        fetch: Callable[[], dict[str, Any]] = fetch_jwks,
+        now: Callable[[], float] = time.monotonic,
+    ):
         self._fetch = fetch
+        self._now = now
         self._keys: dict[str, Any] = {}
         self._lock = Lock()
+        self._fetched_at: float | None = None
+        self._failed = False
 
     def key_for(self, key_id: str | None) -> Any | None:
         if key_id is None:
@@ -64,12 +81,29 @@ class SigningKeys:
             self._refresh(key_id)
         return self._keys.get(key_id)
 
+    def _too_soon(self) -> bool:
+        if self._fetched_at is None:
+            return False
+        wait = self.RETRY_AFTER if self._failed else self.REFETCH_AFTER
+        return self._now() - self._fetched_at < wait
+
     def _refresh(self, wanted: str) -> None:
         with self._lock:
             if wanted in self._keys:  # another request fetched them while this waited
                 return
+            if self._too_soon():
+                if self._failed:
+                    raise KeysUnavailable("the last fetch failed a moment ago")
+                return
+            self._fetched_at = self._now()
+            try:
+                fetched = self._fetch()
+            except KeysUnavailable:
+                self._failed = True
+                raise
+            self._failed = False
             keys: dict[str, Any] = {}
-            for entry in self._fetch().get("keys", []):
+            for entry in fetched.get("keys", []):
                 try:
                     keys[entry["kid"]] = jwt.PyJWK.from_dict(entry).key
                 except (KeyError, jwt.PyJWTError):

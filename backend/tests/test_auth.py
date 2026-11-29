@@ -77,6 +77,14 @@ def test_nothing_is_read_or_changed_without_a_token(real_client, make):
     assert make.get_org(1)["name"] == "Already here"
 
 
+class FakeClock:
+    def __init__(self) -> None:
+        self.t = 1000.0
+
+    def __call__(self) -> float:
+        return self.t
+
+
 def test_an_unknown_key_id_fetches_the_keys_once_and_known_ones_not_again(
     engine, token_maker
 ):
@@ -86,15 +94,62 @@ def test_an_unknown_key_id_fetches_the_keys_once_and_known_ones_not_again(
         fetches.append(1)
         return token_maker.jwks()
 
-    app = create_app(test_mode=False, signing_keys=SigningKeys(fetch=fetch))
+    clock = FakeClock()
+    keys = SigningKeys(fetch=fetch, now=clock)
+    app = create_app(test_mode=False, signing_keys=keys)
     with TestClient(app) as client:
         good = bearer(token_maker.token())
         assert client.get("/api/health", headers=good).status_code == 200
         assert client.get("/api/health", headers=good).status_code == 200
         assert len(fetches) == 1
+        clock.t += SigningKeys.REFETCH_AFTER
         unknown = bearer(token_maker.token(key_id="rotated"))
         assert client.get("/api/health", headers=unknown).status_code == 401
         assert len(fetches) == 2
+
+
+def counting(fetch):
+    calls = []
+
+    def wrapped():
+        calls.append(1)
+        return fetch()
+
+    return wrapped, calls
+
+
+def test_unknown_key_ids_fetch_the_keys_at_most_once_a_minute(token_maker):
+    clock = FakeClock()
+    fetch, calls = counting(token_maker.jwks)
+    keys = SigningKeys(fetch=fetch, now=clock)
+    for i in range(20):
+        assert keys.key_for(f"garbage-{i}") is None
+    assert len(calls) == 1
+    clock.t += SigningKeys.REFETCH_AFTER
+    assert keys.key_for("garbage-again") is None
+    assert len(calls) == 2
+
+
+def test_a_failed_fetch_is_retried_only_after_a_pause(token_maker):
+    clock = FakeClock()
+    failing = [True]
+
+    def flaky():
+        if failing[0]:
+            raise KeysUnavailable("no connection")
+        return token_maker.jwks()
+
+    fetch, calls = counting(flaky)
+    keys = SigningKeys(fetch=fetch, now=clock)
+    kid = token_maker.jwks()["keys"][0]["kid"]
+    for _ in range(3):
+        with pytest.raises(KeysUnavailable):
+            keys.key_for(kid)
+    assert len(calls) == 1
+    failing[0] = False
+    clock.t += SigningKeys.RETRY_AFTER
+    assert keys.key_for(kid) is not None
+    assert len(calls) == 2
 
 
 def test_unreachable_keys_give_503(engine, token_maker):

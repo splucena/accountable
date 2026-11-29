@@ -33,6 +33,12 @@ def change_email(conn: Connection, person: Person) -> None:
     )
 
 
+def stored_email(conn: Connection, user_id: str) -> str | None:
+    return conn.execute(
+        select(users.c.email).where(users.c.id == user_id)
+    ).scalar_one_or_none()
+
+
 def all_emails(conn: Connection) -> dict[str, str]:
     return {
         row.id: row.email for row in conn.execute(select(users.c.id, users.c.email))
@@ -42,8 +48,8 @@ def all_emails(conn: Connection) -> dict[str, str]:
 class Directory:
     """An in-memory map of user ID to email.
 
-    It reloads when it meets an ID it doesn't know, and `remember` adds a person
-    the first time they appear or when their email changes.
+    It reloads when it meets an ID it doesn't know, and `remember` adds a person's
+    row when it's missing and updates it when their email changes.
     """
 
     def __init__(self) -> None:
@@ -70,19 +76,22 @@ class Directory:
             self._emails = loaded
 
     def remember(self, person: Person) -> None:
-        if self._emails.get(person.id) == person.email:
-            return
+        """Make sure the person has a row, so their ID can be stamped on records.
+
+        The row is looked up every time rather than trusted from memory: another
+        process (`npm run seed`) can empty the table while this one runs.
+        """
         from backend.db.engine import get_engine
 
         with get_engine().begin() as conn:
-            known = all_emails(conn)
-            if person.id not in known:
+            stored = stored_email(conn, person.id)
+            if stored is None:
                 try:
                     with conn.begin_nested():
                         add_person(conn, person)
                 except IntegrityError:  # another request added them a moment ago
                     change_email(conn, person)
-            elif known[person.id] != person.email:
+            elif stored != person.email:
                 change_email(conn, person)
         with self._lock:
             self._emails[person.id] = person.email
