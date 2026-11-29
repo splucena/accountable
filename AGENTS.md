@@ -5,7 +5,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - `docs/spec.md`: read this first. It is a short summary of the whole product as it stands today, with an index of the area files.
-- `docs/specs/`: one file per product area (deals, pipeline, dashboard and so on), holding that area's requirements (R1 to R49), data model, API and screens, plus `rules.md`, `architecture.md`, `look-and-feel.md` and `testing.md`. After `docs/spec.md`, read only the area files the current change touches. A change keeps every file it affects, `docs/spec.md` included, up to date in the same change, on its branch.
+- `docs/specs/`: one file per product area (deals, pipeline, dashboard and so on), holding that area's requirements (R1 to R72), data model, API and screens, plus `rules.md`, `architecture.md`, `look-and-feel.md` and `testing.md`. After `docs/spec.md`, read only the area files the current change touches. A change keeps every file it affects, `docs/spec.md` included, up to date in the same change, on its branch.
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, holding its `intent.md` (what the change is for) and `plan.md` (how it's built). Read only the current change's folder, the one for the branch you're on. The other folders are history: they may be out of date, and `docs/spec.md` and `docs/specs/` override them.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change.
