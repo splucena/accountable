@@ -21,7 +21,7 @@ textarea {
   color: inherit;
 }
 a {
-  color: var(--cerulean-deep);
+  color: var(--link);
 }
 h1,
 h2,
@@ -49,7 +49,7 @@ h4 {
   white-space: nowrap;
 }
 :focus-visible {
-  outline: 2px solid var(--cerulean-deep);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -97,14 +97,14 @@ h4 {
   font-weight: 500;
 }
 .rail .nav-link:hover {
-  background: rgba(205, 216, 219, 0.08);
+  background: var(--rail-hover);
 }
 .rail .nav-link.active {
-  background: rgba(6, 214, 160, 0.16);
+  background: var(--rail-active);
   color: var(--sea-green);
 }
 .rail .nav-link.active span {
-  color: #fff;
+  color: var(--white);
 }
 .rail .nav-link:focus-visible {
   outline-color: var(--sea-green);
@@ -126,11 +126,6 @@ main.main {
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-.page-head .sub {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--muted);
 }
 .page-head .actions {
   display: flex;
@@ -203,21 +198,21 @@ main.main {
   color: var(--midnight);
 }
 .btn.primary:hover:not(:disabled) {
-  background: #05c393;
+  background: var(--primary-hover);
 }
 .btn.secondary {
   background: var(--line);
   color: var(--ink);
 }
 .btn.secondary:hover:not(:disabled) {
-  background: #e2e9eb;
+  background: var(--secondary-hover);
 }
 .btn.danger {
   background: var(--raspberry-deep);
-  color: #fff;
+  color: var(--white);
 }
 .btn.danger:hover:not(:disabled) {
-  background: #a91d45;
+  background: var(--danger-hover);
 }
 .btn.small {
   font-size: 12px;
@@ -235,14 +230,14 @@ main.main {
   color: var(--ink);
 }
 .btn.icon.danger-hover:hover {
-  background: var(--raspberry-pale);
-  color: var(--raspberry-deep);
+  background: var(--tint-raspberry);
+  color: var(--alert-text);
 }
 .link-button {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--cerulean-deep);
+  color: var(--link);
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -252,7 +247,7 @@ main.main {
   text-decoration: underline;
 }
 .record-link {
-  color: var(--cerulean-deep);
+  color: var(--link);
   font-weight: 600;
   text-decoration: none;
 }
@@ -273,28 +268,28 @@ main.main {
   line-height: 1.3;
 }
 .chip.stage-new {
-  background: var(--sea-green);
-  color: var(--midnight);
+  background: var(--stage-new-fill);
+  color: var(--stage-new-ink);
 }
 .chip.stage-qualified {
-  background: var(--marigold);
-  color: var(--midnight);
+  background: var(--stage-qualified-fill);
+  color: var(--stage-qualified-ink);
 }
 .chip.stage-proposal {
-  background: var(--coral);
-  color: var(--midnight);
+  background: var(--stage-proposal-fill);
+  color: var(--stage-proposal-ink);
 }
 .chip.stage-negotiation {
-  background: var(--cerulean-deep);
-  color: #fff;
+  background: var(--stage-negotiation-fill);
+  color: var(--stage-negotiation-ink);
 }
 .chip.stage-won {
-  background: var(--midnight);
-  color: var(--sea-mist);
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
 }
 .chip.stage-lost {
-  background: var(--slate);
-  color: var(--midnight);
+  background: var(--stage-lost-fill);
+  color: var(--stage-lost-ink);
 }
 .chip.status-lead {
   background: var(--marigold);
@@ -302,16 +297,16 @@ main.main {
 }
 .chip.status-qualified {
   background: var(--cerulean-deep);
-  color: #fff;
+  color: var(--white);
 }
 .chip.status-customer {
-  background: var(--midnight);
-  color: var(--sea-mist);
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
 }
 .chip.late,
 .chip.overdue {
   background: var(--raspberry-deep);
-  color: #fff;
+  color: var(--white);
 }
 .chip.today {
   background: var(--marigold);
@@ -323,7 +318,7 @@ main.main {
   color: var(--ink);
 }
 .chip.done {
-  background: var(--sea-green-pale);
+  background: var(--tint-sea-green);
   color: var(--sea-green-text);
 }
 .chip.quiet {
@@ -374,7 +369,7 @@ main.main {
   min-width: 0;
 }
 .search:focus-within {
-  box-shadow: 0 0 0 2px var(--cerulean-deep);
+  box-shadow: 0 0 0 2px var(--link);
 }
 .segmented {
   display: inline-flex;
@@ -394,8 +389,8 @@ main.main {
   color: var(--muted);
 }
 .segmented button[data-state="on"] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
   font-weight: 600;
 }
 table.data {
@@ -432,7 +427,7 @@ table.data th button {
   gap: 4px;
 }
 table.data th button:focus-visible {
-  outline: 2px solid var(--cerulean-deep);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -453,7 +448,7 @@ table.data tbody tr {
   cursor: pointer;
 }
 table.data tbody tr:hover {
-  background: #f8fafb;
+  background: var(--row-hover);
 }
 table.data td.name {
   font-weight: 600;
@@ -493,7 +488,7 @@ table.data td.actions .row-actions {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.45);
+  background: var(--overlay);
   z-index: 50;
 }
 .dialog {
@@ -502,7 +497,7 @@ table.data td.actions .row-actions {
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 51;
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-panel);
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
@@ -558,7 +553,7 @@ table.data td.actions .row-actions {
   border: 1px solid var(--field-line);
   border-radius: 10px;
   padding: 9px 12px;
-  background: #fff;
+  background: var(--panel);
   font-size: 14px;
 }
 .textarea {
@@ -569,23 +564,23 @@ table.data td.actions .row-actions {
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--cerulean-deep);
-  box-shadow: 0 0 0 2px rgba(11, 106, 138, 0.2);
+  border-color: var(--link);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 .field.invalid .input,
 .field.invalid .select,
 .field.invalid .textarea,
 .field.invalid .record-select {
-  border-color: var(--raspberry-deep);
+  border-color: var(--alert-text);
 }
 .field .error {
   font-size: 13px;
-  color: var(--raspberry-deep);
+  color: var(--alert-text);
   font-weight: 500;
 }
 .form-error {
-  background: var(--raspberry-pale);
-  color: var(--raspberry-deep);
+  background: var(--tint-raspberry);
+  color: var(--alert-text);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
@@ -624,7 +619,7 @@ table.data td.actions .row-actions {
   border: 1px solid var(--field-line);
   border-radius: 10px;
   padding: 9px 12px;
-  background: #fff;
+  background: var(--panel);
   font-size: 14px;
   cursor: pointer;
   text-align: left;
@@ -634,12 +629,12 @@ table.data td.actions .row-actions {
 }
 .record-select:focus-visible {
   outline: none;
-  border-color: var(--cerulean-deep);
-  box-shadow: 0 0 0 2px rgba(11, 106, 138, 0.2);
+  border-color: var(--link);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 .popover {
   z-index: 60;
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-lift);
   padding: 8px;
@@ -693,7 +688,7 @@ table.data td.actions .row-actions {
 }
 .toast {
   background: var(--midnight);
-  color: #fff;
+  color: var(--white);
   border-radius: var(--radius-control);
   padding: 12px 16px;
   font-size: 14px;
@@ -739,7 +734,7 @@ table.data td.actions .row-actions {
   font-weight: 600;
 }
 .fact .v.late {
-  color: var(--raspberry-deep);
+  color: var(--alert-text);
 }
 .record-notes {
   margin-top: 14px;
@@ -820,7 +815,7 @@ table.data td.actions .row-actions {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--panel);
   box-shadow: 0 0 0 2px var(--line);
   color: var(--ink);
   z-index: 1;
@@ -851,7 +846,7 @@ table.data td.actions .row-actions {
   gap: 6px;
 }
 .timeline .m a {
-  color: var(--cerulean-deep);
+  color: var(--link);
   font-weight: 600;
   text-decoration: none;
 }
@@ -889,7 +884,7 @@ table.data td.actions .row-actions {
   font-family: var(--font-mono);
   font-size: 26px;
   font-weight: 600;
-  color: #fff;
+  color: var(--white);
 }
 .summary .v.green {
   color: var(--sea-green);
@@ -950,7 +945,7 @@ table.data td.actions .row-actions {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--glass-count);
 }
 .colhead .vals {
   display: flex;
@@ -965,7 +960,6 @@ table.data td.actions .row-actions {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 11px;
-  opacity: 0.8;
 }
 .colhead .vals > div:last-child {
   text-align: right;
@@ -976,47 +970,47 @@ table.data td.actions .row-actions {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass-plus);
   border: 0;
   cursor: pointer;
   color: inherit;
   padding: 0;
 }
 .colhead .plus:hover {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--glass-plus-hover);
 }
 .colhead.stage-new {
-  background: var(--sea-green);
-  color: var(--midnight);
+  background: var(--stage-new-fill);
+  color: var(--stage-new-ink);
 }
 .colhead.stage-qualified {
-  background: var(--marigold);
-  color: var(--midnight);
+  background: var(--stage-qualified-fill);
+  color: var(--stage-qualified-ink);
 }
 .colhead.stage-proposal {
-  background: var(--coral);
-  color: var(--midnight);
+  background: var(--stage-proposal-fill);
+  color: var(--stage-proposal-ink);
 }
 .colhead.stage-negotiation {
-  background: var(--cerulean-deep);
-  color: #fff;
+  background: var(--stage-negotiation-fill);
+  color: var(--stage-negotiation-ink);
 }
 .colhead.stage-negotiation .plus {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--glass-on-cerulean);
 }
 .colhead.stage-negotiation .cnt {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--glass-on-cerulean);
 }
 .colhead.stage-won {
-  background: var(--midnight);
-  color: var(--sea-mist);
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
 }
 .colhead.stage-won .cnt {
-  background: rgba(205, 216, 219, 0.2);
+  background: var(--glass-on-won);
 }
 .colhead.stage-lost {
-  background: var(--slate);
-  color: var(--midnight);
+  background: var(--stage-lost-fill);
+  color: var(--stage-lost-ink);
 }
 .cards {
   min-height: 120px;
@@ -1026,10 +1020,10 @@ table.data td.actions .row-actions {
   align-content: start;
 }
 .cards.over {
-  background: rgba(7, 59, 76, 0.05);
+  background: var(--drop-zone);
 }
 .card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-card);
   padding: 14px;
   cursor: grab;
@@ -1041,7 +1035,7 @@ table.data td.actions .row-actions {
   width: 100%;
 }
 .card:focus-visible {
-  outline: 2px solid var(--cerulean-deep);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 .card.dragging {
@@ -1113,7 +1107,7 @@ table.data td.actions .row-actions {
   box-shadow: 0 0 0 2px var(--raspberry) inset;
 }
 .card.late .date {
-  color: var(--raspberry-deep);
+  color: var(--alert-text);
   font-weight: 600;
 }
 .av {
@@ -1124,8 +1118,8 @@ table.data td.actions .row-actions {
   font-weight: 700;
   display: grid;
   place-items: center;
-  background: var(--midnight);
-  color: var(--sea-mist);
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
   flex: none;
 }
 .tagc {
@@ -1137,7 +1131,7 @@ table.data td.actions .row-actions {
   border-radius: 99px;
 }
 .closed .card {
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--card-closed);
 }
 .closed .card .val {
   font-size: 15px;
@@ -1149,15 +1143,15 @@ table.data td.actions .row-actions {
   text-align: center;
   padding: 10px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--showall-fill);
   border: 0;
   cursor: pointer;
-  color: var(--cerulean-deep);
+  color: var(--link);
   font-weight: 600;
   font-size: 14px;
 }
 .showall:hover {
-  background: #fff;
+  background: var(--panel);
 }
 
 /* Dashboard */
@@ -1175,7 +1169,7 @@ table.data td.actions .row-actions {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 26px;
-  color: #fff;
+  color: var(--white);
   margin: 0 0 22px;
   line-height: 1.2;
   font-weight: 400;
@@ -1193,7 +1187,7 @@ table.data td.actions .row-actions {
   font-family: var(--font-mono);
   font-size: 28px;
   font-weight: 600;
-  color: #fff;
+  color: var(--white);
   letter-spacing: -0.02em;
   margin-top: 4px;
 }
@@ -1215,7 +1209,7 @@ table.data td.actions .row-actions {
   align-items: baseline;
 }
 .hero h2 {
-  color: #fff;
+  color: var(--white);
   font-size: 16px;
   font-weight: 600;
 }
@@ -1225,7 +1219,7 @@ table.data td.actions .row-actions {
 .tabs {
   display: flex;
   gap: 4px;
-  background: rgba(205, 216, 219, 0.1);
+  background: var(--hero-tab-bg);
   border-radius: 10px;
   padding: 3px;
   font-size: 13px;
@@ -1338,7 +1332,7 @@ table.data td.actions .row-actions {
 .lost .t {
   font-size: 13px;
   font-weight: 600;
-  color: #5b6e74;
+  color: var(--muted);
 }
 .lost .v {
   font-family: var(--font-mono);
@@ -1387,7 +1381,7 @@ table.data td.actions .row-actions {
 }
 .lane.overdue h3 .c {
   background: var(--raspberry-deep);
-  color: #fff;
+  color: var(--white);
 }
 .lane.today h3 .c {
   background: var(--marigold);
@@ -1407,10 +1401,10 @@ table.data td.actions .row-actions {
   background: var(--well);
 }
 .lane.overdue .fc {
-  background: var(--raspberry-pale);
+  background: var(--tint-raspberry);
 }
 .lane.today .fc {
-  background: var(--marigold-pale);
+  background: var(--tint-marigold);
 }
 .fc .t {
   font-weight: 600;
@@ -1426,7 +1420,7 @@ table.data td.actions .row-actions {
   text-decoration: none;
 }
 .fc .m a:hover {
-  color: var(--cerulean-deep);
+  color: var(--link);
   text-decoration: underline;
 }
 .fc .f {
@@ -1442,7 +1436,7 @@ table.data td.actions .row-actions {
   font-weight: 600;
 }
 .lane.overdue .fc .d {
-  color: var(--raspberry-deep);
+  color: var(--alert-text);
 }
 .lane.today .fc .d {
   color: var(--marigold-text);
@@ -1453,7 +1447,7 @@ table.data td.actions .row-actions {
   border: 0;
   border-radius: 8px;
   padding: 5px 9px;
-  background: #fff;
+  background: var(--panel);
   color: var(--ink);
   display: inline-flex;
   gap: 5px;
@@ -1461,11 +1455,11 @@ table.data td.actions .row-actions {
   cursor: pointer;
 }
 .mark-done:hover {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
 }
 .chart-tip {
-  background: #fff;
+  background: var(--panel);
   color: var(--ink);
   border-radius: 10px;
   padding: 8px 10px;

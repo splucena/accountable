@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response
 
 from backend import clock
-from backend.api.common import Conn, Params, not_found
+from backend.api.common import Conn, CurrentUser, Params, not_found
 from backend.api.models import OrganizationIn, contact_out, deal_out, organization_out
 from backend.db import contacts, deals, organizations
 from backend.db.schema import deals as deals_table
@@ -38,8 +38,8 @@ def list_organizations(conn: Conn, params: Params) -> dict:
 
 
 @router.post("", status_code=201)
-def create_organization(conn: Conn, body: OrganizationIn) -> dict:
-    org_id = organizations.insert_organization(conn, body.check(conn))
+def create_organization(conn: Conn, user: CurrentUser, body: OrganizationIn) -> dict:
+    org_id = organizations.insert_organization(conn, body.check(conn), by=user.id)
     return _read(conn, org_id)
 
 
@@ -49,10 +49,12 @@ def read_organization(conn: Conn, org_id: int) -> dict:
 
 
 @router.put("/{org_id}")
-def update_organization(conn: Conn, org_id: int, body: OrganizationIn) -> dict:
+def update_organization(
+    conn: Conn, user: CurrentUser, org_id: int, body: OrganizationIn
+) -> dict:
     if not organizations.exists(conn, org_id):
         raise not_found("organization")
-    organizations.update_organization(conn, org_id, body.check(conn))
+    organizations.update_organization(conn, org_id, body.check(conn), by=user.id)
     return _read(conn, org_id)
 
 
@@ -65,8 +67,8 @@ def organization_delete_impact(conn: Conn, org_id: int) -> dict:
 
 
 @router.delete("/{org_id}", status_code=204)
-def delete_organization(conn: Conn, org_id: int) -> Response:
+def delete_organization(conn: Conn, user: CurrentUser, org_id: int) -> Response:
     if not organizations.exists(conn, org_id):
         raise not_found("organization")
-    deletes.delete_organization(conn, org_id)
+    deletes.delete_organization(conn, org_id, by=user.id)
     return Response(status_code=204)

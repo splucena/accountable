@@ -51,6 +51,41 @@ export function shortDay(value: string): string {
   return format(parseISO(value), "EEE d MMM");
 }
 
+const SAMPLE_DATA = "Sample data";
+
+interface Authorship {
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
+}
+
+/** "Added by jane@company.com on 18 Nov 2026"; sample data has no person (R56). */
+export function addedLine(record: Authorship): string {
+  return `Added by ${record.created_by ?? SAMPLE_DATA} on ${day(record.created_at.slice(0, 10))}`;
+}
+
+/**
+ * Whether anyone has changed the record since it was added. Times are kept to the
+ * second, so a change by someone else in the same second counts too.
+ */
+export function wasChanged(record: Authorship): boolean {
+  return (
+    record.updated_at !== record.created_at ||
+    record.updated_by !== record.created_by
+  );
+}
+
+/** "Last changed by jane@company.com on 20 Nov 2026" (R56). */
+export function changedLine(record: Authorship): string {
+  return `Last changed by ${record.updated_by ?? SAMPLE_DATA} on ${day(record.updated_at.slice(0, 10))}`;
+}
+
+/** Who added a timeline entry, for its small "by" text (R56). */
+export function byWho(record: Authorship): string {
+  return record.created_by ?? SAMPLE_DATA;
+}
+
 /** Date and time like `Today, 11:20`, `Yesterday, 09:45`, `Tue, 16:05` or `3 Nov 2026, 10:30`. */
 export function when(value: string, today: string = localToday()): string {
   const moment = parseISO(value);

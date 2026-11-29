@@ -67,8 +67,17 @@ def paged(
     }
 
 
-def stamps(new: bool = True) -> dict:
+def stamps(new: bool = True, by: str | None = None) -> dict:
+    """The timestamps and the person (R56) for an insert or an update.
+
+    `by` is the person's ID; None means no person, as in the sample data.
+    """
     moment = clock.now()
-    return (
-        {"created_at": moment, "updated_at": moment} if new else {"updated_at": moment}
-    )
+    if new:
+        return {
+            "created_at": moment,
+            "updated_at": moment,
+            "created_by": by,
+            "updated_by": by,
+        }
+    return {"updated_at": moment, "updated_by": by}

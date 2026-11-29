@@ -26,6 +26,10 @@ def list_contacts(
         c.c.status,
         c.c.organization_id,
         o.c.name.label("organization_name"),
+        c.c.created_at,
+        c.c.updated_at,
+        c.c.created_by,
+        c.c.updated_by,
     ).select_from(c.outerjoin(o, c.c.organization_id == o.c.id))
     if status:
         query = query.where(c.c.status == status)
@@ -53,30 +57,47 @@ def get_contact(conn: Connection, contact_id: int) -> dict | None:
 
 def contacts_of_organization(conn: Connection, org_id: int) -> list[dict]:
     query = (
-        select(c.c.id, c.c.name, c.c.email, c.c.phone, c.c.job_title, c.c.status)
+        select(
+            c.c.id,
+            c.c.name,
+            c.c.email,
+            c.c.phone,
+            c.c.job_title,
+            c.c.status,
+            c.c.created_at,
+            c.c.updated_at,
+            c.c.created_by,
+            c.c.updated_by,
+        )
         .where(c.c.organization_id == org_id)
         .order_by(func.lower(c.c.name), c.c.id)
     )
     return [dict(r) for r in conn.execute(query).mappings()]
 
 
-def insert_contact(conn: Connection, values: dict) -> int:
+def insert_contact(conn: Connection, values: dict, by: str | None = None) -> int:
     data = {k: values.get(k) for k in FIELDS}
     data["status"] = data["status"] or "lead"
-    query = insert(c).values(**data, **stamps()).returning(c.c.id)
+    query = insert(c).values(**data, **stamps(by=by)).returning(c.c.id)
     return conn.execute(query).scalar_one()
 
 
-def update_contact(conn: Connection, contact_id: int, values: dict) -> None:
+def update_contact(
+    conn: Connection, contact_id: int, values: dict, by: str | None = None
+) -> None:
     data = {k: values[k] for k in FIELDS if k in values}
     conn.execute(
-        update(c).where(c.c.id == contact_id).values(**data, **stamps(new=False))
+        update(c).where(c.c.id == contact_id).values(**data, **stamps(new=False, by=by))
     )
 
 
-def set_status(conn: Connection, contact_id: int, status: str) -> None:
+def set_status(
+    conn: Connection, contact_id: int, status: str, by: str | None = None
+) -> None:
     conn.execute(
-        update(c).where(c.c.id == contact_id).values(status=status, **stamps(new=False))
+        update(c)
+        .where(c.c.id == contact_id)
+        .values(status=status, **stamps(new=False, by=by))
     )
 
 
@@ -106,11 +127,11 @@ def delete_impact(conn: Connection, contact_id: int) -> dict:
     }
 
 
-def unlink_deals(conn: Connection, contact_id: int) -> None:
+def unlink_deals(conn: Connection, contact_id: int, by: str | None = None) -> None:
     conn.execute(
         update(deals)
         .where(deals.c.contact_id == contact_id)
-        .values(contact_id=None, **stamps(new=False))
+        .values(contact_id=None, **stamps(new=False, by=by))
     )
 
 

@@ -15,6 +15,14 @@ import type {
 import { STAGES, isOpen } from "../lib/stages";
 
 export const halvorsen = { id: 3, name: "Halvorsen Logistics" };
+
+/** Added by one person on 12 Nov and never changed since. */
+export const authored = {
+  created_at: "2026-11-12T09:30:00",
+  updated_at: "2026-11-12T09:30:00",
+  created_by: "jane@company.com",
+  updated_by: "jane@company.com",
+};
 export const priya = { id: 7, name: "Priya Raman" };
 
 export function organizationRow(
@@ -24,6 +32,7 @@ export function organizationRow(
     ...halvorsen,
     website: "halvorsen.example",
     industry: "Logistics",
+    ...authored,
     contacts_count: 2,
     deals_count: 1,
     ...fields,
@@ -38,6 +47,7 @@ export function contactRow(fields: Partial<ContactRow> = {}): ContactRow {
     job_title: "Operations Director",
     status: "qualified",
     organization: halvorsen,
+    ...authored,
     ...fields,
   };
 }
@@ -59,6 +69,7 @@ export function deal(fields: Partial<Deal> = {}): Deal {
     lost_from_stage: null,
     closed_at: null,
     position: 1000,
+    ...authored,
     ...fields,
   };
 }
@@ -75,6 +86,7 @@ export function activity(fields: Partial<Activity> = {}): Activity {
     follow_up_done: false,
     follow_up_state: null,
     editable: true,
+    ...authored,
     ...fields,
   };
 }

@@ -34,6 +34,7 @@ export function OrganizationPage() {
         back={{ to: "/organizations", label: "Organizations" }}
         title={org.name}
         noun="organization"
+        record={org}
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
       >

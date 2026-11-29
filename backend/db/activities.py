@@ -19,6 +19,10 @@ ACTIVITY_COLUMNS = (
     deals.c.name.label("deal_name"),
     a.c.follow_up_date,
     a.c.follow_up_done,
+    a.c.created_at,
+    a.c.updated_at,
+    a.c.created_by,
+    a.c.updated_by,
 )
 
 FIELDS = (
@@ -78,17 +82,21 @@ def get_activity(conn: Connection, activity_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def insert_activity(conn: Connection, values: dict) -> int:
+def insert_activity(conn: Connection, values: dict, by: str | None = None) -> int:
     data = {k: values.get(k) for k in FIELDS}
     data["follow_up_done"] = bool(data["follow_up_done"])
-    query = insert(a).values(**data, **stamps()).returning(a.c.id)
+    query = insert(a).values(**data, **stamps(by=by)).returning(a.c.id)
     return conn.execute(query).scalar_one()
 
 
-def update_activity(conn: Connection, activity_id: int, values: dict) -> None:
+def update_activity(
+    conn: Connection, activity_id: int, values: dict, by: str | None = None
+) -> None:
     data = {k: values[k] for k in FIELDS if k in values}
     conn.execute(
-        update(a).where(a.c.id == activity_id).values(**data, **stamps(new=False))
+        update(a)
+        .where(a.c.id == activity_id)
+        .values(**data, **stamps(new=False, by=by))
     )
 
 
@@ -109,18 +117,22 @@ def delete_only_linked_to(
 
 
 def unlink(
-    conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None
+    conn: Connection,
+    *,
+    contact_id: int | None = None,
+    deal_id: int | None = None,
+    by: str | None = None,
 ) -> None:
     """Clear the deleted side of activities that also link to another record (R21)."""
     if contact_id is not None:
         conn.execute(
             update(a)
             .where(a.c.contact_id == contact_id)
-            .values(contact_id=None, **stamps(new=False))
+            .values(contact_id=None, **stamps(new=False, by=by))
         )
     if deal_id is not None:
         conn.execute(
             update(a)
             .where(a.c.deal_id == deal_id)
-            .values(deal_id=None, **stamps(new=False))
+            .values(deal_id=None, **stamps(new=False, by=by))
         )

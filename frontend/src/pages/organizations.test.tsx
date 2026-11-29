@@ -267,3 +267,37 @@ test("a record that isn't there says so", async () => {
     await screen.findByRole("heading", { name: "That record isn't here" }),
   ).toBeInTheDocument();
 });
+
+test("the organization's page says who added it, and who last changed it once changed", async () => {
+  mockApi({ "GET /organizations/3": organization() });
+  const first = renderApp("/organizations/3");
+  expect(
+    await screen.findByText("Added by jane@company.com on 12 Nov 2026"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Last changed by/)).not.toBeInTheDocument();
+  first.unmount();
+
+  mockApi({
+    "GET /organizations/3": organization({
+      updated_at: "2026-11-20T16:05:00",
+      updated_by: "sam@company.com",
+    }),
+  });
+  renderApp("/organizations/3");
+  expect(
+    await screen.findByText("Last changed by sam@company.com on 20 Nov 2026"),
+  ).toBeInTheDocument();
+});
+
+test("sample data shows Sample data in place of an email", async () => {
+  mockApi({
+    "GET /organizations/3": organization({
+      created_by: null,
+      updated_by: null,
+    }),
+  });
+  renderApp("/organizations/3");
+  expect(
+    await screen.findByText("Added by Sample data on 12 Nov 2026"),
+  ).toBeInTheDocument();
+});

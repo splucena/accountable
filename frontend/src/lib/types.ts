@@ -28,7 +28,15 @@ export interface ListQuery {
   page: number;
 }
 
-export interface OrganizationRow {
+/** Who added a record and who last changed it, as emails; null for sample data (R56). */
+export interface Authored {
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
+}
+
+export interface OrganizationRow extends Authored {
   id: number;
   name: string;
   website: string | null;
@@ -38,7 +46,7 @@ export interface OrganizationRow {
   deals_count?: number;
 }
 
-export interface ContactRow {
+export interface ContactRow extends Authored {
   id: number;
   name: string;
   email: string | null;
@@ -48,7 +56,7 @@ export interface ContactRow {
   organization: Ref | null;
 }
 
-export interface Deal {
+export interface Deal extends Authored {
   id: number;
   name: string;
   organization: Ref | null;
@@ -66,7 +74,7 @@ export interface Deal {
   position: number;
 }
 
-export interface Activity {
+export interface Activity extends Authored {
   id: number;
   type: ActivityType;
   description: string;
@@ -147,4 +155,10 @@ export interface LookupItem {
   id: number;
   name: string;
   detail: string | null;
+}
+
+export interface SearchResults {
+  organizations: { id: number; name: string }[];
+  contacts: { id: number; name: string; organization_name: string | null }[];
+  deals: { id: number; name: string; organization_name: string | null }[];
 }

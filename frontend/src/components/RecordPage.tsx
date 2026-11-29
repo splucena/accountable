@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, Pencil, Trash2 } from "lucide-react";
+import { Attribution } from "./Attribution";
+import type { Authored } from "../lib/types";
 
 interface HeaderProps {
   back: { to: string; label: string };
@@ -9,6 +11,8 @@ interface HeaderProps {
   onEdit: () => void;
   onDelete: () => void;
   noun: string;
+  /** The record, for the line saying who added it and who last changed it (R56). */
+  record: Authored;
   children?: ReactNode;
 }
 
@@ -20,6 +24,7 @@ export function RecordHeader({
   onEdit,
   onDelete,
   noun,
+  record,
   children,
 }: HeaderProps) {
   return (
@@ -50,6 +55,7 @@ export function RecordHeader({
           </div>
         </div>
         {children}
+        <Attribution record={record} />
       </section>
     </>
   );

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { IconRail } from "./IconRail";
+import { TopBarLayout } from "./TopBar";
 
 const TITLES: [RegExp, string][] = [
   [/^\/$/, "Dashboard"],
@@ -22,7 +23,9 @@ export function Shell() {
     <div className="app">
       <IconRail />
       <main className="main">
-        <Outlet />
+        <TopBarLayout>
+          <Outlet />
+        </TopBarLayout>
       </main>
     </div>
   );

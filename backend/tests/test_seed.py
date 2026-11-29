@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import create_engine, select
 
 from backend import seed
 from backend.db.schema import activities, contacts, deals, organizations
@@ -105,3 +105,29 @@ def test_no_placeholder_text(data):
 def test_running_it_twice_gives_the_same_data(engine):
     assert seed.build(TODAY) == seed.build(TODAY)
     assert seed.build(TODAY) != seed.build(TODAY + timedelta(days=1))
+
+
+def test_sample_rows_have_no_person(data):
+    for table in ("organizations", "contacts", "deals", "activities"):
+        for row in data[table]:
+            assert row["created_by"] is None and row["updated_by"] is None
+
+
+def test_the_postgres_reset_asks_for_yes_and_does_nothing_without_it(monkeypatch):
+    postgres = create_engine("postgresql+psycopg://user:pass@db.example.com/postgres")
+    assert seed.confirmed(postgres, "yes") is True
+    assert seed.confirmed(postgres, "  YES ") is True
+    for answer in ("", "y", "no", "yes please"):
+        assert seed.confirmed(postgres, answer) is False
+
+    changed = []
+    monkeypatch.setattr(seed.config, "check_settings", lambda: None)
+    monkeypatch.setattr(seed, "connect", lambda _url: postgres)
+    monkeypatch.setattr(seed, "reset", lambda *_args: changed.append(True))
+    monkeypatch.setattr("builtins.input", lambda _prompt: "no")
+    seed.main()
+    assert changed == []
+
+
+def test_a_sqlite_file_is_reset_without_asking(engine):
+    assert seed.confirmed(engine) is True

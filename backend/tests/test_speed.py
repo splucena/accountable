@@ -12,7 +12,7 @@ from backend.db import engine as db_engine
 from backend.db.schema import activities, contacts, deals, organizations
 from backend.domain.stages import PROBABILITY, STAGES
 from backend.main import create_app
-from backend.tests.conftest import TODAY
+from backend.tests.conftest import TODAY, auth_headers
 
 LIMIT_MS = 300
 
@@ -103,7 +103,7 @@ def big_client(tmp_path_factory):
             ],
         )
     db_engine.set_engine(engine)
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(test_mode=True), headers=auth_headers()) as client:
         yield client
     db_engine.set_engine(None)
     engine.dispose()
@@ -125,6 +125,9 @@ PATHS = [
     "/api/pipeline",
     "/api/dashboard",
     "/api/lookup/contacts?q=person 4&organization_id=10",
+    "/api/search?q=person",
+    "/api/search?q=COMPANY 04",
+    "/api/search?q=deal 1",
 ]
 
 

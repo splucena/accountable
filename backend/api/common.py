@@ -5,10 +5,21 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Query
 from sqlalchemy import Connection
 
+from backend.auth import current_user
 from backend.db.common import PAGE_SIZE, ListParams
 from backend.db.engine import transaction
+from backend.db.users import Person, directory
 
 Conn = Annotated[Connection, Depends(transaction)]
+
+
+def signed_in_person(person: Annotated[Person, Depends(current_user)]) -> Person:
+    """The person the token names (R53), remembered so their email can be shown (R56)."""
+    directory.remember(person)
+    return person
+
+
+CurrentUser = Annotated[Person, Depends(signed_in_person)]
 
 
 def list_params(

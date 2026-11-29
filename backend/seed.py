@@ -9,11 +9,12 @@ always looks current and two runs on the same day give the same data.
 import random
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, Engine, insert
+from sqlalchemy import Connection, Engine, Table, func, insert, select
 
 from backend import clock, config
-from backend.db.engine import open_database, reset_schema
+from backend.db.engine import connect, reset_schema
 from backend.db.schema import activities, contacts, deals, organizations
+from backend.db.users import directory
 from backend.domain.stages import LABELS, OPEN_STAGES, PROBABILITY, STATUS_LABELS
 from backend.services.positions import GAP
 
@@ -793,26 +794,56 @@ def _add_conversations(
         )
 
 
+def _continue_ids(conn: Connection, table: Table) -> None:
+    """On Postgres, the sample rows have their own IDs, so move the counter past them."""
+    sequence = func.pg_get_serial_sequence(table.name, "id")
+    conn.execute(
+        select(func.setval(sequence, select(func.max(table.c.id)).scalar_subquery()))
+    )
+
+
 def load_sample_data(conn: Connection, today: date) -> None:
-    """Insert the sample data into empty tables."""
+    """Insert the sample data into empty tables.
+
+    The rows have no `created_by` or `updated_by`: sample data has no person (R72).
+    """
     rows = build(today)
     for table in (organizations, contacts, deals, activities):
         conn.execute(insert(table), rows[table.name])
+        if conn.dialect.name == "postgresql":
+            _continue_ids(conn, table)
 
 
 def reset(engine: Engine, today: date | None = None) -> None:
     """Empty the database and load the sample data again."""
     reset_schema(engine)
+    directory.clear()  # the users table was emptied with the rest
     with engine.begin() as conn:
         load_sample_data(conn, today or clock.today())
 
 
+def confirmed(engine: Engine, answer: str | None = None) -> bool:
+    """A SQLite file is reset without asking; Postgres only after `yes` (R4)."""
+    if engine.dialect.name != "postgresql":
+        return True
+    if answer is None:
+        answer = input(
+            f"This empties the database at {engine.url.host} and loads the sample "
+            "data. Type yes to go on: "
+        )
+    return answer.strip().lower() == "yes"
+
+
 def main() -> None:
-    path = config.db_path()
-    engine, _ = open_database(path)
+    config.check_settings()
+    engine = connect(config.database_url())
+    if not confirmed(engine):
+        print("Nothing was changed.")
+        engine.dispose()
+        return
     reset(engine)
     engine.dispose()
-    print(f"Loaded the sample data into {path}")
+    print("Loaded the sample data.")
 
 
 if __name__ == "__main__":

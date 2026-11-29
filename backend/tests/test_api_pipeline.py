@@ -87,9 +87,9 @@ def test_cards_carry_what_the_card_shows(client, make):
 
 def test_won_and_lost_show_fifty_most_recently_closed(client, make):
     org = make.org()
+    # Added straight as won, one after another: ties in time go to the later deal.
     for i in range(55):
-        deal = make.deal(f"Won {i:02d}", "negotiation", 1_000, org_id=org)
-        client.post(f"/api/deals/{deal}/move", json={"stage": "won"})
+        make.deal(f"Won {i:02d}", "won", 1_000, org_id=org)
     data = board(client)
     won = column(data, "won")
     assert won["count"] == 55 and won["value"] == 55000

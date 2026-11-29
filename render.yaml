@@ -1,0 +1,20 @@
+# Accountable on Render's free plan: one web service. FastAPI serves the built frontend and the
+# API from the same address (R66, R67). The three settings are entered in Render's dashboard;
+# no value is written here. Test mode (ACCOUNTABLE_TEST) is never set in production.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen && npm ci --include=dev --ignore-scripts && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

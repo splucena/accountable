@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { DealForm } from "./DealForm";
 import { mockApi, renderWithProviders } from "../test/render";
 import type { Deal } from "../lib/types";
+import { authored } from "../test/fixtures";
 
 const deal: Deal = {
   id: 12,
@@ -21,6 +22,7 @@ const deal: Deal = {
   lost_from_stage: null,
   closed_at: null,
   position: 1000,
+  ...authored,
 };
 
 function renderForm() {

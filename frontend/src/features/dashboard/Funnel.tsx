@@ -66,7 +66,7 @@ export function Funnel({ data }: { data: Dashboard }) {
                   fontFamily="JetBrains Mono"
                   fontSize="15"
                   fontWeight="600"
-                  fill="#073B4C"
+                  fill="var(--ink)"
                 >
                   {moneyShort(band.value)}
                 </text>
@@ -74,7 +74,7 @@ export function Funnel({ data }: { data: Dashboard }) {
                   x={320}
                   y={y + step / 2 + 17}
                   fontSize="12"
-                  fill="#5E747C"
+                  fill="var(--chart-axis)"
                   fontFamily="Instrument Sans"
                 >
                   {i === 0 ? "100% of new" : `${share}% of new`}

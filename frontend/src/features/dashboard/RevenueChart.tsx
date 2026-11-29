@@ -59,20 +59,31 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
           >
             <defs>
               <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="#06D6A0" stopOpacity={0.02} />
+                <stop
+                  offset="0%"
+                  stopColor="var(--sea-green)"
+                  stopOpacity={0.28}
+                />
+                <stop
+                  offset="100%"
+                  stopColor="var(--sea-green)"
+                  stopOpacity={0.02}
+                />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(205,216,219,.14)" vertical={false} />
+            <CartesianGrid
+              stroke="var(--chart-grid-on-midnight)"
+              vertical={false}
+            />
             <XAxis
               dataKey="label"
-              tick={{ fill: "#9FB6BD", fontSize: 12 }}
+              tick={{ fill: "var(--on-dark-muted)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               tick={{
-                fill: "#9FB6BD",
+                fill: "var(--on-dark-muted)",
                 fontSize: 11,
                 fontFamily: "JetBrains Mono",
               }}
@@ -85,7 +96,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               }
             />
             <Tooltip
-              cursor={{ stroke: "rgba(205,216,219,.4)" }}
+              cursor={{ stroke: "var(--chart-cursor-on-midnight)" }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
                   <div className="chart-tip">
@@ -102,11 +113,20 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             <Area
               type="monotone"
               dataKey={mode}
-              stroke="#06D6A0"
+              stroke="var(--sea-green)"
               strokeWidth={3}
               fill="url(#revenue-fill)"
-              dot={{ r: 4, fill: "#073B4C", stroke: "#06D6A0", strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: "#06D6A0", stroke: "#073B4C" }}
+              dot={{
+                r: 4,
+                fill: "var(--midnight)",
+                stroke: "var(--sea-green)",
+                strokeWidth: 2,
+              }}
+              activeDot={{
+                r: 6,
+                fill: "var(--sea-green)",
+                stroke: "var(--midnight)",
+              }}
               isAnimationActive={false}
             />
           </AreaChart>

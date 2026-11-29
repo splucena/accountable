@@ -17,6 +17,10 @@ import "./styles/global.css";
 
 import { App } from "./App";
 import { ToastProvider } from "./components/Toasts";
+import { initTheme } from "./lib/theme";
+
+// Follow the device's setting while the choice is System, on the sign-in screen too (R64).
+initTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

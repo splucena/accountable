@@ -7,7 +7,7 @@ import {
   contact,
   contactRow,
   deal,
-  halvorsen,
+  organization,
   page,
 } from "../test/fixtures";
 
@@ -47,7 +47,7 @@ test("the status filter narrows the list, and its empty state names it", async (
 test("a contact's organization link opens the organization, not the contact", async () => {
   mockApi({
     "GET /contacts": page(rows),
-    "GET /organizations/3": { ...halvorsen, contacts: [], deals: [] },
+    "GET /organizations/3": organization({ contacts: [], deals: [] }),
   });
   renderApp("/contacts");
   await userEvent.click(
@@ -351,4 +351,28 @@ test("deleting a contact goes back to the list", async () => {
   expect(
     await screen.findByRole("heading", { name: "Contacts" }),
   ).toBeInTheDocument();
+});
+
+test("the contact's page and each timeline entry say who added them", async () => {
+  mockApi({
+    "GET /contacts/7": contact({
+      timeline: [
+        activity({ description: "Talked through pricing" }),
+        activity({
+          id: 41,
+          type: "system",
+          description: "Status changed from Lead to Customer",
+          editable: false,
+          created_by: "sam@company.com",
+          updated_by: "sam@company.com",
+        }),
+      ],
+    }),
+  });
+  renderApp("/contacts/7");
+  expect(
+    await screen.findByText("Added by jane@company.com on 12 Nov 2026"),
+  ).toBeInTheDocument();
+  expect(screen.getByText("by jane@company.com")).toBeInTheDocument();
+  expect(screen.getByText("by sam@company.com")).toBeInTheDocument();
 });

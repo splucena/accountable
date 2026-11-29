@@ -12,6 +12,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import Connection
 
 from backend.db import contacts, deals, organizations
+from backend.db.users import directory
 from backend.domain import money
 from backend.domain.stages import CONTACT_STATUSES, STAGES, USER_ACTIVITY_TYPES
 from backend.services.followups import follow_up_state, is_late
@@ -201,6 +202,16 @@ def initials(name: str | None) -> str:
     return "".join(p[0] for p in parts[:2]).upper()
 
 
+def _who(row: dict) -> dict:
+    """When a record was added and last changed, and by whom (R56): emails, or None."""
+    return {
+        "created_at": row.get("created_at"),
+        "updated_at": row.get("updated_at"),
+        "created_by": directory.email_for(row.get("created_by")),
+        "updated_by": directory.email_for(row.get("updated_by")),
+    }
+
+
 def organization_out(row: dict) -> dict:
     return {
         "id": row["id"],
@@ -208,6 +219,7 @@ def organization_out(row: dict) -> dict:
         "website": row.get("website"),
         "industry": row.get("industry"),
         "notes": row.get("notes"),
+        **_who(row),
         **(
             {"contacts_count": row["contacts_count"]} if "contacts_count" in row else {}
         ),
@@ -224,6 +236,7 @@ def contact_out(row: dict) -> dict:
         "job_title": row.get("job_title"),
         "status": row["status"],
         "organization": _ref(row.get("organization_id"), row.get("organization_name")),
+        **_who(row),
     }
 
 
@@ -248,6 +261,7 @@ def deal_out(row: dict, today: date) -> dict:
         "lost_from_stage": row["lost_from_stage"],
         "closed_at": row["closed_at"],
         "position": row["position"],
+        **_who(row),
     }
 
 
@@ -265,4 +279,5 @@ def activity_out(row: dict, today: date) -> dict:
             row["follow_up_date"], bool(row["follow_up_done"]), today
         ),
         "editable": row["type"] != "system",
+        **_who(row),
     }

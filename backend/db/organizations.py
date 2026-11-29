@@ -27,7 +27,16 @@ def list_organizations(conn: Connection, params: ListParams) -> dict:
     contacts_count = _contacts_count().label("contacts_count")
     deals_count = _deals_count().label("deals_count")
     query = select(
-        o.c.id, o.c.name, o.c.website, o.c.industry, contacts_count, deals_count
+        o.c.id,
+        o.c.name,
+        o.c.website,
+        o.c.industry,
+        o.c.created_at,
+        o.c.updated_at,
+        o.c.created_by,
+        o.c.updated_by,
+        contacts_count,
+        deals_count,
     )
     if params.q.strip():
         query = query.where(matches_any(params.q, o.c.name, o.c.website, o.c.industry))
@@ -46,15 +55,19 @@ def get_organization(conn: Connection, org_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def insert_organization(conn: Connection, values: dict) -> int:
+def insert_organization(conn: Connection, values: dict, by: str | None = None) -> int:
     data = {k: values.get(k) for k in FIELDS}
-    query = insert(o).values(**data, **stamps()).returning(o.c.id)
+    query = insert(o).values(**data, **stamps(by=by)).returning(o.c.id)
     return conn.execute(query).scalar_one()
 
 
-def update_organization(conn: Connection, org_id: int, values: dict) -> None:
+def update_organization(
+    conn: Connection, org_id: int, values: dict, by: str | None = None
+) -> None:
     data = {k: values.get(k) for k in FIELDS}
-    conn.execute(update(o).where(o.c.id == org_id).values(**data, **stamps(new=False)))
+    conn.execute(
+        update(o).where(o.c.id == org_id).values(**data, **stamps(new=False, by=by))
+    )
 
 
 def delete_organization(conn: Connection, org_id: int) -> None:
@@ -76,8 +89,10 @@ def delete_impact(conn: Connection, org_id: int) -> dict:
     }
 
 
-def unlink_contacts_and_deals(conn: Connection, org_id: int) -> None:
-    moment = stamps(new=False)
+def unlink_contacts_and_deals(
+    conn: Connection, org_id: int, by: str | None = None
+) -> None:
+    moment = stamps(new=False, by=by)
     conn.execute(
         update(contacts)
         .where(contacts.c.organization_id == org_id)

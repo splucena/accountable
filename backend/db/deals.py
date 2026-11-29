@@ -39,6 +39,8 @@ DEAL_COLUMNS = (
     d.c.closed_at,
     d.c.created_at,
     d.c.updated_at,
+    d.c.created_by,
+    d.c.updated_by,
 )
 
 
@@ -101,14 +103,16 @@ def deals_where(conn: Connection, condition) -> list[dict]:
     return [dict(r) for r in conn.execute(query).mappings()]
 
 
-def insert_deal(conn: Connection, values: dict) -> int:
-    query = insert(d).values(**values, **stamps()).returning(d.c.id)
+def insert_deal(conn: Connection, values: dict, by: str | None = None) -> int:
+    query = insert(d).values(**values, **stamps(by=by)).returning(d.c.id)
     return conn.execute(query).scalar_one()
 
 
-def update_deal(conn: Connection, deal_id: int, values: dict) -> None:
+def update_deal(
+    conn: Connection, deal_id: int, values: dict, by: str | None = None
+) -> None:
     conn.execute(
-        update(d).where(d.c.id == deal_id).values(**values, **stamps(new=False))
+        update(d).where(d.c.id == deal_id).values(**values, **stamps(new=False, by=by))
     )
 
 

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { moveCard, openShares, placementAt, undoMove } from "./board";
 import { rebaseLists } from "../features/pipeline/Board";
 import type { Deal, Pipeline, PipelineColumn, Stage } from "./types";
+import { authored } from "../test/fixtures";
 
 function card(
   id: number,
@@ -26,6 +27,7 @@ function card(
     lost_from_stage: null,
     closed_at: null,
     position: id * 1000,
+    ...authored,
     ...extra,
   };
 }

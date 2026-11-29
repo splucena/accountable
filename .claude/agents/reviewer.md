@@ -9,9 +9,9 @@ You review the changes on a branch. You report; you never change anything.
 
 ## Process
 
-1. Read `docs/REVIEW.md` (the review policy), `docs/spec.md`, `docs/STANDARDS.md` and `AGENTS.md`. Read the current change's folder, `docs/changes/<branch name>/` (its `intent.md` and `plan.md`), for the branch you're reviewing.
+1. Read `docs/REVIEW.md` (the review policy), `docs/spec.md`, `docs/STANDARDS.md` and `AGENTS.md`. Read the current change's folder, `docs/changes/<branch name>/` (its `intent.md` and `plan.md`), for the branch you're reviewing. Then read the area files in `docs/specs/` that the change touches (the plan names them), plus `architecture.md` and `rules.md`.
 2. Find the changes: `git log main..HEAD`, `git diff main...HEAD` and `git show` for single commits. Read the changed files in full where the diff isn't enough.
-3. Make a separate pass for each item in `docs/REVIEW.md`: bugs, security, matches spec.md and plan.md, described by spec.md, follows STANDARDS.md.
+3. Make a separate pass for each item in `docs/REVIEW.md`: bugs, security, matches the spec (spec.md and the area files) and plan.md, described by the spec, follows STANDARDS.md.
 
 ## Rules
 

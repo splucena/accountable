@@ -26,6 +26,23 @@ def _timestamps() -> list[Column]:
     ]
 
 
+def _authors() -> list[Column]:
+    """Who added the record and who last changed it (R56); empty for sample data."""
+    return [
+        Column("created_by", String(64), ForeignKey("users.id")),
+        Column("updated_by", String(64), ForeignKey("users.id")),
+    ]
+
+
+users = Table(
+    "users",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("email", String(254), nullable=False),
+    *_timestamps(),
+)
+
+
 organizations = Table(
     "organizations",
     metadata,
@@ -35,6 +52,7 @@ organizations = Table(
     Column("industry", String(100)),
     Column("notes", Text),
     *_timestamps(),
+    *_authors(),
 )
 
 contacts = Table(
@@ -48,6 +66,7 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id")),
     Column("status", String(20), nullable=False, default="lead"),
     *_timestamps(),
+    *_authors(),
 )
 
 deals = Table(
@@ -67,6 +86,7 @@ deals = Table(
     Column("lost_from_stage", String(20)),
     Column("closed_at", DateTime),
     *_timestamps(),
+    *_authors(),
 )
 
 activities = Table(
@@ -81,6 +101,7 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("follow_up_done", Boolean, nullable=False, default=False),
     *_timestamps(),
+    *_authors(),
 )
 
 Index("ix_organizations_name", func.lower(organizations.c.name))
@@ -96,3 +117,11 @@ Index("ix_activities_contact_id", activities.c.contact_id)
 Index("ix_activities_deal_id", activities.c.deal_id)
 Index("ix_activities_occurred_at", activities.c.occurred_at)
 Index("ix_activities_follow_up_date", activities.c.follow_up_date)
+Index("ix_organizations_created_by", organizations.c.created_by)
+Index("ix_organizations_updated_by", organizations.c.updated_by)
+Index("ix_contacts_created_by", contacts.c.created_by)
+Index("ix_contacts_updated_by", contacts.c.updated_by)
+Index("ix_deals_created_by", deals.c.created_by)
+Index("ix_deals_updated_by", deals.c.updated_by)
+Index("ix_activities_created_by", activities.c.created_by)
+Index("ix_activities_updated_by", activities.c.updated_by)

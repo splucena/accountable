@@ -15,7 +15,7 @@ import { ActivityForm } from "./ActivityForm";
 import { useToast } from "./Toasts";
 import { useDeleteRecord, useMarkDone } from "../hooks/records";
 import { errorMessage } from "../lib/api";
-import { followUpLabel, when } from "../lib/format";
+import { byWho, followUpLabel, when } from "../lib/format";
 import type { Activity, ActivityType } from "../lib/types";
 import { useReturnFocus } from "./useReturnFocus";
 
@@ -94,6 +94,8 @@ export function Timeline({ items, hide, empty }: Props) {
                 </div>
                 <div className="m">
                   <span>{when(item.occurred_at)}</span>
+                  <span aria-hidden>·</span>
+                  <span className="by">by {byWho(item)}</span>
                   {other ? (
                     <>
                       <span aria-hidden>·</span>

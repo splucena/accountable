@@ -1,4 +1,5 @@
 // A small fetch wrapper. 422 responses become field errors the forms show beside each field.
+// Every call carries the signed-in person's token (R53); a 401 ends the session (R51).
 
 export class ApiError extends Error {
   status: number;
@@ -18,6 +19,21 @@ export class ApiError extends Error {
 
 const GENERIC = "Something went wrong and nothing was saved. Try again.";
 
+interface Credentials {
+  getToken: () => string | null;
+  onUnauthorized: () => void;
+}
+
+let credentials: Credentials = {
+  getToken: () => null,
+  onUnauthorized: () => {},
+};
+
+/** The auth provider says where the token is and what to do when the API refuses it. */
+export function setCredentials(next: Credentials) {
+  credentials = next;
+}
+
 async function request<T>(
   method: string,
   path: string,
@@ -25,10 +41,13 @@ async function request<T>(
 ): Promise<T> {
   let response: Response;
   try {
+    const token = credentials.getToken();
     response = await fetch(`/api${path}`, {
       method,
-      headers:
-        body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -40,8 +59,12 @@ async function request<T>(
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const detail = typeof data?.detail === "string" ? data.detail : GENERIC;
-    throw new ApiError(response.status, detail, data?.errors ?? {});
+    // The sign-in check answers `{ error }` (R53); everything else `{ detail }`.
+    const message = [data?.detail, data?.error].find(
+      (m) => typeof m === "string",
+    );
+    if (response.status === 401) credentials.onUnauthorized();
+    throw new ApiError(response.status, message ?? GENERIC, data?.errors ?? {});
   }
   return data as T;
 }

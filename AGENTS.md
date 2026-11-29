@@ -17,11 +17,13 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Install, run and test
 
-Needs Node 24 or later, uv, Google Chrome (for the end-to-end tests) and gitleaks (for `npm run check`; `winget install gitleaks` on Windows, `brew install gitleaks` on a Mac).
+Needs Node 24 or later, uv, Google Chrome (for the end-to-end tests) and gitleaks (for `npm run check`; `winget install gitleaks` on Windows, `brew install gitleaks` on a Mac). `npm run dev` and `npm start` also need `.env` with the three settings (see `.env.example`) and an internet connection; the tests and `npm run dev:test` need neither.
 
 - `npm install` and `uv sync`: install everything (again after pulling or switching branches)
-- `npm run dev`: starts the API on http://127.0.0.1:8000 and the app on http://localhost:5173
-- `npm run seed`: empties `data/accountable.db` and loads the sample data again
+- `npm run dev`: starts the API on http://127.0.0.1:8000 and the app on http://localhost:5173, against Supabase. Sign in with a user added in Supabase's dashboard.
+- `npm run dev:test`: the same app in test mode on http://localhost:5190 (API on 8200), with its own SQLite file (`data/dev-test.db`, fresh each start) and the test sign-in: any email, password `test-password`. For ui-check and for trying the app without Supabase.
+- `npm run build` and `npm start`: build the frontend, then serve it and the API on http://localhost:8000 (or `PORT`), the way Render does
+- `npm run seed`: empties the database and loads the sample data again; against Supabase it asks you to type `yes` first
 - `npm test`: Vitest, then pytest, then Playwright; fails if any test fails or unit test coverage is under 80%
 - `npm run test:web`, `npm run test:api`, `npm run test:e2e`: one runner at a time
 - `npm run check`: every check, and what to run before calling a change done: Prettier and ESLint, ruff format and ruff check, complexity of at most 15 per function, tsc and ty, gitleaks, then `npm test`. It fails if any of them fails.
@@ -40,8 +42,10 @@ The end-to-end tests start their own servers on ports 8100 and 5180 with their o
 
 ## Where the code is
 
-- `backend/`: FastAPI. `db/` holds every query (SQLAlchemy Core, no raw SQL), `services/` the business rules (stage changes, board positions, deletes, follow-ups), `api/` the routes and request checks, `seed.py` the sample data, `clock.py` the one place that knows "today".
-- `frontend/src/`: React. `pages/` one per screen, `features/pipeline` and `features/dashboard` their parts, `forms/` the record forms, `components/` shared pieces, `lib/` types, API client, formatting, stages, form checks and the board's pure functions.
+- `backend/`: FastAPI. `db/` holds every query (SQLAlchemy Core, no raw SQL), `services/` the business rules (stage changes, board positions, deletes, follow-ups), `api/` the routes and request checks, `auth.py` the token check, `migrations/` the Alembic migrations, `static.py` the built frontend, `seed.py` the sample data, `clock.py` the one place that knows "today".
+- `frontend/src/`: React. `pages/` one per screen, `features/pipeline` and `features/dashboard` their parts, `forms/` the record forms, `components/` shared pieces (the top bar, search and user menu too), `lib/` types, API client, sign-in (`auth.ts`, `AuthProvider.tsx`), theme, formatting, stages, form checks and the board's pure functions. Every color is in `lib/palette.ts`, mirrored in `styles/tokens.css`; a test fails on a color anywhere else.
 - `e2e/`: Playwright specs; `fixtures.ts` resets the data before each test and fails any test that logs a console error or warning.
 
-Settings: `ACCOUNTABLE_DB` (database file), `ACCOUNTABLE_TEST=1` (adds `POST /api/test/reset`), `ACCOUNTABLE_TODAY=YYYY-MM-DD` (fixes "today").
+Settings: `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (in `.env`, or Render's dashboard; a real environment variable wins). `ACCOUNTABLE_TEST=1` turns on test mode: a SQLite file named by `ACCOUNTABLE_DB`, the test sign-in (`POST /api/test/sign-in`) and `POST /api/test/reset`, and the three settings are ignored. The backend refuses to start in test mode when `RENDER` is set. `ACCOUNTABLE_TODAY=YYYY-MM-DD` fixes "today".
+
+Every route under `/api` needs a token, checked in `backend/auth.py`. The backend's tests sign in through `backend/tests/conftest.py`, the frontend's through `frontend/src/test/render.tsx` (a fake `AuthClient`), and the end-to-end tests through `e2e/fixtures.ts` (the `person` option; `null` is signed out). Unit tests fail at one second and on any network call.

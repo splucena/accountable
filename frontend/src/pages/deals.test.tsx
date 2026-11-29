@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { failure, mockApi, renderApp } from "../test/render";
-import { activity, deal, dealDetail, page } from "../test/fixtures";
+import { activity, contact, deal, dealDetail, page } from "../test/fixtures";
 
 type Calls = ReturnType<typeof mockApi>;
 const lastCall = (calls: Calls, method: string) =>
@@ -70,9 +70,7 @@ test("an empty list invites the first deal", async () => {
 test("a row's links open the organization and contact", async () => {
   mockApi({
     "GET /deals": page(rows),
-    "GET /contacts/7": {
-      id: 7,
-      name: "Priya Raman",
+    "GET /contacts/7": contact({
       email: null,
       phone: null,
       job_title: null,
@@ -80,7 +78,7 @@ test("a row's links open the organization and contact", async () => {
       organization: null,
       deals: [],
       timeline: [],
-    },
+    }),
   });
   renderApp("/deals");
   const table = await screen.findByRole("table", { name: "Deals" });
@@ -313,5 +311,21 @@ test("deleting a deal goes back to the list", async () => {
   );
   expect(
     await screen.findByRole("heading", { name: "Deals" }),
+  ).toBeInTheDocument();
+});
+
+test("the deal's page says who added it and who last changed it", async () => {
+  mockApi({
+    "GET /deals/12": dealDetail({
+      updated_at: "2026-11-21T08:00:00",
+      updated_by: "sam@company.com",
+    }),
+  });
+  renderApp("/deals/12");
+  expect(
+    await screen.findByText("Added by jane@company.com on 12 Nov 2026"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Last changed by sam@company.com on 21 Nov 2026"),
   ).toBeInTheDocument();
 });

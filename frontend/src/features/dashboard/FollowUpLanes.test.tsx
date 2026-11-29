@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { FollowUpLanes } from "./FollowUpLanes";
 import { mockApi, renderWithProviders } from "../../test/render";
 import type { Activity, FollowUpState } from "../../lib/types";
+import { authored } from "../../test/fixtures";
 
 function followUp(
   id: number,
@@ -22,6 +23,7 @@ function followUp(
     follow_up_done: false,
     follow_up_state: state,
     editable: true,
+    ...authored,
   };
 }
 

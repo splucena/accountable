@@ -1,5 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { ApiError, api, errorMessage, queryString } from "./api";
+import {
+  ApiError,
+  api,
+  errorMessage,
+  queryString,
+  setCredentials,
+} from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -62,4 +68,53 @@ test("anything thrown that isn't an Error gets the general message", () => {
   expect(errorMessage("nope")).toBe(
     "Something went wrong and nothing was saved. Try again.",
   );
+});
+
+test("a 401 says to sign in, takes the message from `error`, and tells the app", async () => {
+  const unauthorized = vi.fn();
+  setCredentials({ getToken: () => "tok", onUnauthorized: unauthorized });
+  answer(
+    new Response(JSON.stringify({ error: "Sign in to continue." }), {
+      status: 401,
+    }),
+  );
+  await expect(api.get("/deals")).rejects.toMatchObject({
+    status: 401,
+    message: "Sign in to continue.",
+  });
+  expect(unauthorized).toHaveBeenCalledTimes(1);
+});
+
+test("a 503 shows the message that the sign-in can't be checked, without ending the session", async () => {
+  const unauthorized = vi.fn();
+  setCredentials({ getToken: () => "tok", onUnauthorized: unauthorized });
+  answer(
+    new Response(
+      JSON.stringify({
+        error: "Can't check your sign-in. Try again in a moment.",
+      }),
+      { status: 503 },
+    ),
+  );
+  await expect(api.get("/deals")).rejects.toMatchObject({
+    status: 503,
+    message: "Can't check your sign-in. Try again in a moment.",
+  });
+  expect(unauthorized).not.toHaveBeenCalled();
+});
+
+test("the token is sent as a bearer header, and left off when there is none", async () => {
+  const seen: (string | null)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: unknown, init?: RequestInit) => {
+      seen.push(new Headers(init?.headers).get("Authorization"));
+      return new Response("{}");
+    }),
+  );
+  setCredentials({ getToken: () => "tok-1", onUnauthorized: () => {} });
+  await api.get("/deals");
+  setCredentials({ getToken: () => null, onUnauthorized: () => {} });
+  await api.get("/deals");
+  expect(seen).toEqual(["Bearer tok-1", null]);
 });

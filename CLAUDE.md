@@ -19,12 +19,14 @@ The course repo for Ed Donner's "AI SDLC" course. Accountable, a sales CRM that 
 None of this exists until the Week 1 Day 3 build creates it. The full stack is in `docs/TECH_STACK.md`:
 
 - `frontend/`: React, Vite and TypeScript on Node 24 or later, as an npm workspace of the root `package.json`
-- `backend/`: Python 3.12 FastAPI managed by uv, with `pyproject.toml` and `uv.lock` at the repo root. It uses SQLite through SQLAlchemy Core with no raw SQL, and the frontend talks to it over a JSON API.
+- `backend/`: Python 3.12 FastAPI managed by uv, with `pyproject.toml` and `uv.lock` at the repo root. It uses Postgres on Supabase (SQLite in test mode) through SQLAlchemy Core with no raw SQL, and the frontend talks to it over a JSON API. Settings: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` in `.env`; `ACCOUNTABLE_TEST=1` is test mode.
 - `e2e/`: Playwright Test using the installed Google Chrome. The tests start the app themselves and use their own database.
 
 Every command is an npm script at the root, so it behaves the same on Windows, Mac and Linux:
 
-- `npm run dev` starts the backend and the frontend together
+- `npm run dev` starts the backend and the frontend together, against Supabase (needs `.env` and the internet)
+- `npm run dev:test` starts them in test mode, with no Supabase: sign in with any email and `test-password`
+- `npm run build` and `npm start` run the built app the way Render does
 - `npm test` runs Vitest, pytest and Playwright, and fails if any test fails
 - `npm run seed` resets the database to the sample data
 - From Week 1 Day 4, `npm run check` runs the full harness

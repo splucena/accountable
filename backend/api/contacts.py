@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response
 
 from backend import clock
-from backend.api.common import Conn, Params, not_found
+from backend.api.common import Conn, CurrentUser, Params, not_found
 from backend.api.models import ContactIn, activity_out, contact_out, deal_out
 from backend.db import activities, contacts, deals, organizations
 from backend.db.schema import deals as deals_table
@@ -44,8 +44,8 @@ def list_contacts(conn: Conn, params: Params, status: str = "") -> dict:
 
 
 @router.post("", status_code=201)
-def create_contact(conn: Conn, body: ContactIn) -> dict:
-    contact_id = contacts.insert_contact(conn, body.check(conn))
+def create_contact(conn: Conn, user: CurrentUser, body: ContactIn) -> dict:
+    contact_id = contacts.insert_contact(conn, body.check(conn), by=user.id)
     return _read(conn, contact_id)
 
 
@@ -55,10 +55,12 @@ def read_contact(conn: Conn, contact_id: int) -> dict:
 
 
 @router.put("/{contact_id}")
-def update_contact(conn: Conn, contact_id: int, body: ContactIn) -> dict:
+def update_contact(
+    conn: Conn, user: CurrentUser, contact_id: int, body: ContactIn
+) -> dict:
     if not contacts.exists(conn, contact_id):
         raise not_found("contact")
-    contacts.update_contact(conn, contact_id, body.check(conn))
+    contacts.update_contact(conn, contact_id, body.check(conn), by=user.id)
     return _read(conn, contact_id)
 
 
@@ -71,8 +73,8 @@ def contact_delete_impact(conn: Conn, contact_id: int) -> dict:
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(conn: Conn, contact_id: int) -> Response:
+def delete_contact(conn: Conn, user: CurrentUser, contact_id: int) -> Response:
     if not contacts.exists(conn, contact_id):
         raise not_found("contact")
-    deletes.delete_contact(conn, contact_id)
+    deletes.delete_contact(conn, contact_id, by=user.id)
     return Response(status_code=204)

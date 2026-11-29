@@ -36,6 +36,7 @@ export function ContactPage() {
         title={contact.name}
         badges={<StatusChip status={contact.status} />}
         noun="contact"
+        record={contact}
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
       >

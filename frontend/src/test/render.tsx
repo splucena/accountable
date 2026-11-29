@@ -5,9 +5,16 @@ import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import { App } from "../App";
 import { ToastProvider } from "../components/Toasts";
+import type { AuthClient } from "../lib/auth";
+import { AuthProvider } from "../lib/AuthProvider";
+import { fakeAuth } from "./auth";
 
-/** Render with React Query and a router, as the app does. */
-export function renderWithProviders(ui: ReactElement, path = "/") {
+interface Options {
+  /** Defaults to a fake that is signed in; `fakeAuth(null)` is signed out. */
+  auth?: AuthClient;
+}
+
+function inProviders(ui: ReactElement, path: string) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -20,9 +27,18 @@ export function renderWithProviders(ui: ReactElement, path = "/") {
   );
 }
 
+/** Render with React Query, a router and a signed-in person, as the app does. */
+export function renderWithProviders(
+  ui: ReactElement,
+  path = "/",
+  { auth = fakeAuth() }: Options = {},
+) {
+  return inProviders(<AuthProvider client={auth}>{ui}</AuthProvider>, path);
+}
+
 /** The whole app, with its routes, opened at `path`. */
-export function renderApp(path: string) {
-  return renderWithProviders(<App />, path);
+export function renderApp(path: string, { auth = fakeAuth() }: Options = {}) {
+  return inProviders(<App auth={auth} />, path);
 }
 
 /** An answer with an error status, for a mock route to return. */
@@ -58,8 +74,10 @@ export function mockApi(routes: Record<string, Handler | unknown>) {
           { status: 404 },
         );
       const answer = routes[key];
-      const data =
-        typeof answer === "function" ? (answer as Handler)(url, init) : answer;
+      // A handler may return a promise, to answer slowly.
+      const data = await (typeof answer === "function"
+        ? (answer as Handler)(url, init)
+        : answer);
       if (data instanceof Response) return data;
       return new Response(JSON.stringify(data ?? {}), {
         status: 200,

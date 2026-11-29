@@ -38,6 +38,7 @@ export function DealPage() {
           </>
         }
         noun="deal"
+        record={deal}
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
       >

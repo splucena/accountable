@@ -1,0 +1,65 @@
+/* The user menu (accounts.md, Screens): a 40px circle of initials, and a 240px panel. */
+.user-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--stage-won-fill);
+  color: var(--stage-won-ink);
+}
+.user-menu {
+  z-index: 60;
+  width: 240px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lift);
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+  outline: none;
+}
+.user-menu [role="group"],
+.user-menu > [role="group"] {
+  display: grid;
+  gap: 2px;
+}
+.user-menu-email {
+  padding: 6px 10px 2px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.user-menu-item[data-highlighted] {
+  background: var(--page);
+}
+.user-menu-item svg {
+  flex: none;
+  color: var(--muted);
+}
+.user-menu-check {
+  margin-left: auto;
+  display: inline-flex;
+}
+.user-menu-check svg {
+  color: var(--sea-green-text);
+}

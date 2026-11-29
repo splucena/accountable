@@ -1,12 +1,22 @@
-"""Each test gets a fresh temporary database and a fixed "today"."""
+"""Each test gets a fresh temporary database, a fixed "today" and a signed-in client.
 
+A test that takes a second or more fails, and so does one that opens a network
+connection, so the unit tests never wait on Supabase or the internet.
+"""
+
+import socket
+import time
 from datetime import date, datetime, timedelta
 
+import jwt
+import jwt.algorithms
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend import clock
+from backend.auth import SigningKeys, make_test_token
 from backend.db import activities, contacts, organizations
 from backend.db import deals as deal_queries
 from backend.db import engine as db_engine
@@ -15,6 +25,8 @@ from backend.main import create_app
 from backend.services import deals as deal_service
 
 TODAY = date(2026, 11, 18)
+TESTER = "tester@example.com"
+TIME_LIMIT = 1.0
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +34,82 @@ def fixed_today():
     clock.set_today(TODAY)
     yield TODAY
     clock.set_today(None)
+
+
+@pytest.fixture(autouse=True)
+def under_a_second():
+    started = time.perf_counter()
+    yield
+    took = time.perf_counter() - started
+    assert took < TIME_LIMIT, (
+        f"A unit test must take under a second; this took {took:.2f}s"
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    real_connect = socket.socket.connect
+
+    def refuse(self, address, *args, **kwargs):
+        # The event loop connects to itself on Windows; anything else leaves the machine.
+        host = address[0] if isinstance(address, tuple) else address
+        if host not in ("127.0.0.1", "::1", "localhost"):
+            raise AssertionError(f"A unit test made a network call to {address}")
+        return real_connect(self, address, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+
+
+def auth_headers(email: str = TESTER) -> dict[str, str]:
+    """The header a signed-in test client sends (R57)."""
+    return {"Authorization": f"Bearer {make_test_token(email)}"}
+
+
+class TokenMaker:
+    """A signing key made once per session, and tokens signed with it (R53)."""
+
+    KEY_ID = "test-key-1"
+
+    def __init__(self) -> None:
+        self.private_key = rsa.generate_private_key(
+            public_exponent=65537, key_size=2048
+        )
+
+    def jwks(self, key_id: str | None = None) -> dict:
+        entry = jwt.algorithms.RSAAlgorithm.to_jwk(
+            self.private_key.public_key(), as_dict=True
+        )
+        return {"keys": [{**entry, "kid": key_id or self.KEY_ID, "alg": "RS256"}]}
+
+    def token(
+        self,
+        key=None,
+        key_id: str | None = None,
+        expires_in: int = 3600,
+        **claims,
+    ) -> str:
+        now = int(time.time())
+        payload = {
+            "sub": "7f1c0e5e-0000-4000-8000-000000000001",
+            "email": "real@example.com",
+            "aud": "authenticated",
+            "role": "authenticated",
+            "iat": now,
+            "exp": now + expires_in,
+            **claims,
+        }
+        payload = {k: v for k, v in payload.items() if v is not None}
+        return jwt.encode(
+            payload,
+            key or self.private_key,
+            algorithm="RS256",
+            headers={"kid": key_id or self.KEY_ID},
+        )
+
+
+@pytest.fixture(scope="session")
+def token_maker() -> TokenMaker:
+    return TokenMaker()
 
 
 @pytest.fixture
@@ -35,7 +123,19 @@ def engine(tmp_path):
 
 @pytest.fixture
 def client(engine):
-    with TestClient(create_app(test_mode=True)) as test_client:
+    """A client signed in as the tester, with the app in test mode."""
+    with TestClient(create_app(test_mode=True), headers=auth_headers()) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def real_client(engine, token_maker):
+    """A client with no token, on an app that checks Supabase-style tokens (R53).
+
+    Its signing keys come from `token_maker`, so nothing is fetched.
+    """
+    keys = SigningKeys(fetch=token_maker.jwks)
+    with TestClient(create_app(test_mode=False, signing_keys=keys)) as test_client:
         yield test_client
 
 

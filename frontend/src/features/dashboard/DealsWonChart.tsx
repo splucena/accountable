@@ -46,20 +46,20 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
             margin={{ top: 22, right: 4, bottom: 0, left: -18 }}
           >
             <CartesianGrid
-              stroke="#EEF2F3"
+              stroke="var(--chart-grid)"
               vertical={false}
               strokeDasharray="2 4"
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: "#5E747C", fontSize: 12 }}
+              tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               allowDecimals={false}
               tick={{
-                fill: "#5E747C",
+                fill: "var(--chart-axis)",
                 fontSize: 11,
                 fontFamily: "JetBrains Mono",
               }}
@@ -67,7 +67,7 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
               tickLine={false}
             />
             <Tooltip
-              cursor={{ fill: "rgba(7,59,76,.04)" }}
+              cursor={{ fill: "var(--chart-cursor)" }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
                   <div className="chart-tip">
@@ -83,13 +83,18 @@ export function DealsWonChart({ months }: { months: Dashboard["months"] }) {
               maxBarSize={30}
             >
               {data.map((m, i) => (
-                <Cell key={m.month} fill={i === last ? "#06D6A0" : "#CDD8DB"} />
+                <Cell
+                  key={m.month}
+                  fill={
+                    i === last ? "var(--sea-green)" : "var(--chart-past-bar)"
+                  }
+                />
               ))}
               <LabelList
                 dataKey="deals"
                 position="top"
                 style={{
-                  fill: "#073B4C",
+                  fill: "var(--ink)",
                   fontSize: 12,
                   fontFamily: "JetBrains Mono",
                   fontWeight: 600,

@@ -119,6 +119,7 @@ test("adding a deal in a column starts it at that stage, on top", async ({ page 
 test("late cards stand out, and clicking a card opens the deal", async ({ page }) => {
   await page.goto("/pipeline");
   const late = page.locator(".card.late");
+  await expect(late.first()).toBeVisible(); // the board loads after the page does
   expect(await late.count()).toBeGreaterThanOrEqual(4);
   await expect(late.first().getByText("Late", { exact: true })).toBeVisible();
   const name = await late.first().locator(".n").innerText();
