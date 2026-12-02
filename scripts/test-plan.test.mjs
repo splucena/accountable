@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { MAX_RUNS, MAX_WORKERS, RUN_PORTS, chooseWorkers, stackFor, workerPorts } from "./test-plan.mjs";
@@ -64,7 +66,7 @@ describe("stackFor", () => {
   });
 
   it("keeps every worker's database in the run's temporary folder", () => {
-    expect(stackFor({ slot: 2, worker: 3, database }).database).toBe("/tmp/run/worker-3/test.db");
+    expect(stackFor({ slot: 2, worker: 3, database }).database).toBe(path.join("/tmp/run", "worker-3", "test.db"));
   });
 
   it("lists every port a slot's workers get", () => {

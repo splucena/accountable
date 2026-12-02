@@ -6,3 +6,10 @@ useDefault = true
 [[allowlists]]
 description = "The local .env file, which git ignores"
 paths = ['''(^|/)\.env$''']
+
+# gitleaks' own rules already skip installed Python packages, but only where
+# Linux and macOS put them (.venv/lib/python3.x/site-packages). This is where
+# Windows puts them, so a Windows checkout gets the same treatment.
+[[allowlists]]
+description = "Installed Python packages in a Windows virtual environment"
+paths = ['''(^|/)\.venv/Lib/site-packages/''']

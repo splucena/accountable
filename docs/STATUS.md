@@ -560,7 +560,7 @@ On the free plan, the app sleeps after 15 minutes without visits, and the next v
 
 ### Not yet proven
 
-Accountable has only been used on a Mac. It's built to work the same on Windows and Linux. All its checks and tests have also passed on Ubuntu Linux, and CI runs all but the end-to-end and speed tests there on every push, but nobody has used it there yet, or tried Windows at all. Safari and Firefox may work, but only Chrome is checked.
+Accountable has only been used on a Mac. It's built to work the same on Windows and Linux. All its checks and tests have also passed on Ubuntu Linux, and CI runs all but the end-to-end and speed tests there on every push, but nobody has used it there yet. On Windows 11, `npm run check:quick` passes, after fixing three things that only broke there: the commit hook's secrets check quoted its message in a way Windows' shell couldn't read, gitleaks flagged the installed Python packages in `.venv/Lib/site-packages`, and two test files compared paths written with `/`. A Windows checkout also needs git's `core.autocrlf` off, or Prettier and some tests fail on the line endings git adds. The end-to-end and speed tests haven't run on Windows yet. Safari and Firefox may work, but only Chrome is checked.
 
 ## Running the tests
 

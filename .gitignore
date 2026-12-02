@@ -80,3 +80,7 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+notes-icons/
+notes.md
+notes.txt
